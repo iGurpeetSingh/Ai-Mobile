@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { ScrollView, StyleSheet, Text, View, Pressable } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { Icon } from "../../src/components/Icon";
 import { theme } from "../../src/constants/theme";
 import { apiConfig } from "../../src/config/api";
 import { getVoiceLanguage, setVoiceLanguage, subscribeVoiceLanguage } from "../../src/services/preferencesStore";
@@ -10,7 +10,7 @@ function SettingRow({ icon, title, detail, value, color = theme.colors.primaryBr
   return (
     <View style={styles.row}>
       <View style={[styles.rowIcon, { backgroundColor: color + "1C" }]}>
-        <MaterialCommunityIcons name={icon} size={20} color={color} />
+        <Icon name={icon} size={20} color={color} />
       </View>
       <View style={styles.rowCopy}>
         <Text style={styles.rowTitle}>{title}</Text>
@@ -61,7 +61,7 @@ export default function SettingsScreen() {
 
         <Text style={styles.section}>ABOUT MITRA</Text>
         <View style={styles.aboutCard}>
-          <View style={styles.aboutIcon}><MaterialCommunityIcons name="robot-happy-outline" color="#FFFFFF" size={28} /></View>
+          <View style={styles.aboutIcon}><Icon name="robot-happy-outline" color="#FFFFFF" size={28} /></View>
           <View style={{ flex: 1 }}>
             <Text style={styles.aboutTitle}>Mitra AI · 0.1.0</Text>
             <Text style={styles.aboutText}>API-free foundation. Voice commands are parsed locally and actions use Android intents.</Text>
@@ -69,7 +69,7 @@ export default function SettingsScreen() {
         </View>
 
         <View style={styles.note}>
-          <MaterialCommunityIcons name="information-outline" size={18} color={theme.colors.amber} />
+          <Icon name="information-outline" size={18} color={theme.colors.amber} />
           <Text style={styles.noteText}>Voice input uses the Android speech-recognition service. Hindi/English availability and offline support depend on the speech service and language packs installed on your phone.</Text>
         </View>
       </ScrollView>
