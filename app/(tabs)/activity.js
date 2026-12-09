@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 import { ScrollView, StyleSheet, Text, View, Pressable, Alert } from "react-native";
 import { useFocusEffect } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { Icon } from "../../src/components/Icon";
 import { getHistory, clearHistory } from "../../src/services/historyStore";
 import { theme } from "../../src/constants/theme";
 
@@ -33,7 +33,7 @@ export default function ActivityScreen() {
             <Text style={styles.heading}>Activity</Text>
           </View>
           <Pressable onPress={confirmClear} disabled={!items.length} style={[styles.clearButton, !items.length && styles.dimmed]}>
-            <MaterialCommunityIcons name="delete-outline" size={18} color={theme.colors.red} />
+            <Icon name="delete-outline" size={18} color={theme.colors.red} />
             <Text style={styles.clearText}>Clear</Text>
           </Pressable>
         </View>
@@ -41,7 +41,7 @@ export default function ActivityScreen() {
 
         {!items.length ? (
           <View style={styles.empty}>
-            <View style={styles.emptyIcon}><MaterialCommunityIcons name="text-box-search-outline" size={34} color={theme.colors.primaryBright} /></View>
+            <View style={styles.emptyIcon}><Icon name="text-box-search-outline" size={34} color={theme.colors.primaryBright} /></View>
             <Text style={styles.emptyTitle}>No activity yet</Text>
             <Text style={styles.emptyText}>Your completed commands will appear here.</Text>
           </View>
@@ -49,7 +49,7 @@ export default function ActivityScreen() {
           <View key={item.id} style={styles.item}>
             <View style={styles.itemTop}>
               <View style={[styles.statusIcon, { backgroundColor: item.ok ? "rgba(69,214,164,0.12)" : "rgba(255,191,105,0.12)" }]}>
-                <MaterialCommunityIcons name={item.ok ? "check" : "information-outline"} size={18} color={item.ok ? theme.colors.green : theme.colors.amber} />
+                <Icon name={item.ok ? "check" : "information-outline"} size={18} color={item.ok ? theme.colors.green : theme.colors.amber} />
               </View>
               <View style={styles.itemTitleWrap}>
                 <Text style={styles.command}>{item.command}</Text>
