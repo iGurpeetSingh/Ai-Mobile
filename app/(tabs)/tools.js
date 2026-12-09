@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Alert, ScrollView, StyleSheet, Text, TextInput, View, Pressable } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { Icon } from "../../src/components/Icon";
 import { ActionTile } from "../../src/components/ActionTile";
 import { SectionTitle } from "../../src/components/SectionTitle";
 import { toolCatalog } from "../../src/data/quickActions";
@@ -31,7 +31,7 @@ export default function ToolsScreen() {
         <Text style={styles.description}>These are local device actions. Each tool runs only after you ask for it.</Text>
 
         <View style={styles.notice}>
-          <MaterialCommunityIcons name="shield-check" size={20} color={theme.colors.green} />
+          <Icon name="shield-check" size={20} color={theme.colors.green} />
           <Text style={styles.noticeText}>No API key needed for the tools shown here.</Text>
         </View>
 
@@ -61,7 +61,7 @@ export default function ToolsScreen() {
         <View style={styles.commandBox}>
           <TextInput value={command} onChangeText={setCommand} placeholder="Example: सुबह 7 बजे अलार्म लगाओ" placeholderTextColor={theme.colors.subtle} style={styles.input} multiline />
           <Pressable disabled={isWorking || !command.trim()} onPress={() => run(command.trim())} style={[styles.runButton, (isWorking || !command.trim()) && styles.disabled]}>
-            <MaterialCommunityIcons name="play" size={18} color="#FFFFFF" />
+            <Icon name="play" size={18} color="#FFFFFF" />
             <Text style={styles.runText}>{isWorking ? "Running..." : "Run local tool"}</Text>
           </Pressable>
         </View>
