@@ -1,0 +1,41 @@
+{
+  "expo": {
+    "name": "Mitra AI",
+    "slug": "mitra-ai",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "mitraai",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "plugins": [
+      "expo-router",
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Mitra AI needs microphone access to hear your voice commands.",
+          "speechRecognitionPermission": "Mitra AI uses speech recognition to understand your commands."
+        }
+      ],
+      [
+        "expo-contacts",
+        {
+          "contactsPermission": "Mitra AI accesses contacts only when you ask it to call or message someone."
+        }
+      ]
+    ],
+    "android": {
+      "package": "com.igurpeetsingh.mitraai",
+      "permissions": [
+        "RECORD_AUDIO",
+        "READ_CONTACTS",
+        "VIBRATE"
+      ],
+      "adaptiveIcon": {
+        "backgroundColor": "#080D1B"
+      }
+    },
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}
