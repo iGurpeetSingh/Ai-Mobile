@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { Animated, Pressable, StyleSheet, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { Icon } from "./Icon";
 import { theme, shadow } from "../constants/theme";
 
 export function AssistantOrb({ listening, working, onPress }) {
@@ -29,7 +29,7 @@ export function AssistantOrb({ listening, working, onPress }) {
           style={styles.gradient}
         >
           <View style={styles.innerRing}>
-            <MaterialCommunityIcons
+            <Icon
               name={working ? "dots-horizontal" : listening ? "waveform" : "microphone"}
               size={48}
               color={theme.colors.white}
