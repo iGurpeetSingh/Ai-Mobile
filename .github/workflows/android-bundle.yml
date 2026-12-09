@@ -22,5 +22,7 @@ jobs:
         run: npx expo install --fix
       - name: Check Expo dependencies
         run: npx expo-doctor
+      - name: Test local command parser
+        run: npm run test:commands
       - name: Export Android JavaScript bundle
         run: npx expo export --platform android --output-dir dist
