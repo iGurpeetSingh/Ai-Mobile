@@ -71,9 +71,8 @@ export function useAssistant() {
     const first = event?.results?.[0];
     const spokenText = first?.transcript || "";
     if (spokenText) setTranscript(spokenText);
-    if (first?.isFinal && spokenText && finalHandled.current !== spokenText) {
+    if (event?.isFinal === true && spokenText && finalHandled.current !== spokenText) {
       finalHandled.current = spokenText;
-      ExpoSpeechRecognitionModule.stop();
       runTextCommand(spokenText);
     }
   });
