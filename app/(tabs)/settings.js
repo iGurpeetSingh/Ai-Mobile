@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useSyncExternalStore } from "react";
 import { ScrollView, StyleSheet, Text, View, Pressable } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { theme } from "../../src/constants/theme";
 import { apiConfig } from "../../src/config/api";
+import { getVoiceLanguage, setVoiceLanguage, subscribeVoiceLanguage } from "../../src/services/preferencesStore";
 
 function SettingRow({ icon, title, detail, value, color = theme.colors.primaryBright }) {
   return (
@@ -21,26 +22,31 @@ function SettingRow({ icon, title, detail, value, color = theme.colors.primaryBr
 }
 
 export default function SettingsScreen() {
-  const [language, setLanguage] = useState("hi-IN");
+  const language = useSyncExternalStore(
+    subscribeVoiceLanguage,
+    getVoiceLanguage,
+    getVoiceLanguage
+  );
 
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.eyebrow}>PREFERENCES</Text>
         <Text style={styles.heading}>Settings</Text>
-        <Text style={styles.description}>Configure the assistant for your Motorola Android phone.</Text>
+        <Text style={styles.description}>Configure Mitra's voice language and local permissions.</Text>
 
         <Text style={styles.section}>VOICE LANGUAGE</Text>
         <View style={styles.languageBox}>
-          <Pressable onPress={() => setLanguage("hi-IN")} style={[styles.languageOption, language === "hi-IN" && styles.selected]}>
+          <Pressable onPress={() => setVoiceLanguage("hi-IN")} style={[styles.languageOption, language === "hi-IN" && styles.selected]}>
             <Text style={[styles.languageTitle, language === "hi-IN" && styles.selectedText]}>हिन्दी</Text>
             <Text style={styles.languageCaption}>Hindi (India)</Text>
           </Pressable>
-          <Pressable onPress={() => setLanguage("en-IN")} style={[styles.languageOption, language === "en-IN" && styles.selected]}>
+          <Pressable onPress={() => setVoiceLanguage("en-IN")} style={[styles.languageOption, language === "en-IN" && styles.selected]}>
             <Text style={[styles.languageTitle, language === "en-IN" && styles.selectedText]}>English</Text>
             <Text style={styles.languageCaption}>English (India)</Text>
           </Pressable>
         </View>
+        <Text style={styles.languageStatus}>Active voice language: {language === "hi-IN" ? "Hindi (India)" : "English (India)"}</Text>
 
         <Text style={styles.section}>APP STATUS</Text>
         <View style={styles.panel}>
@@ -64,7 +70,7 @@ export default function SettingsScreen() {
 
         <View style={styles.note}>
           <MaterialCommunityIcons name="information-outline" size={18} color={theme.colors.amber} />
-          <Text style={styles.noteText}>Language selection is a UI preference in this starter. The voice hook currently starts with Hindi (India); wiring this setting into shared preferences is a small follow-up task.</Text>
+          <Text style={styles.noteText}>Voice input uses the Android speech-recognition service. Hindi/English availability and offline support depend on the speech service and language packs installed on your phone.</Text>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -78,12 +84,13 @@ const styles = StyleSheet.create({
   heading: { color: theme.colors.text, fontSize: 30, fontWeight: "900", marginTop: 7 },
   description: { color: theme.colors.muted, fontSize: 12, marginTop: 8, marginBottom: 22 },
   section: { color: theme.colors.subtle, fontSize: 10, letterSpacing: 1.7, fontWeight: "900", marginBottom: 10, marginTop: 9 },
-  languageBox: { flexDirection: "row", gap: 10, marginBottom: 18 },
+  languageBox: { flexDirection: "row", gap: 10 },
   languageOption: { flex: 1, borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.surface, borderRadius: 16, padding: 14 },
   selected: { borderColor: theme.colors.primary, backgroundColor: "rgba(109,140,255,0.12)" },
   languageTitle: { color: theme.colors.text, fontSize: 14, fontWeight: "800" },
   selectedText: { color: theme.colors.primaryBright },
   languageCaption: { color: theme.colors.subtle, fontSize: 10, marginTop: 4 },
+  languageStatus: { color: theme.colors.muted, fontSize: 10, marginTop: 9, marginBottom: 14 },
   panel: { borderRadius: 18, backgroundColor: theme.colors.surface, borderWidth: 1, borderColor: theme.colors.border, paddingHorizontal: 13, marginBottom: 18 },
   row: { flexDirection: "row", alignItems: "center", gap: 11, paddingVertical: 14 },
   rowIcon: { width: 38, height: 38, borderRadius: 13, justifyContent: "center", alignItems: "center" },
