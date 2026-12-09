@@ -18,6 +18,8 @@ jobs:
           node-version: "22.13"
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Align Expo SDK packages
+        run: npx expo install --fix
       - name: Check Expo dependencies
         run: npx expo-doctor
       - name: Export Android JavaScript bundle
