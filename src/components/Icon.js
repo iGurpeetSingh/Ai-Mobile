@@ -1,0 +1,65 @@
+import {
+  AlarmClock,
+  Bluetooth,
+  Bot,
+  Check,
+  ChevronRight,
+  CircleHelp,
+  CloudOff,
+  Database,
+  FileSearch,
+  History,
+  House,
+  Info,
+  LayoutGrid,
+  MessageCircle,
+  MessageSquare,
+  Mic,
+  MoreHorizontal,
+  Phone,
+  Play,
+  Send,
+  Settings,
+  ShieldCheck,
+  Trash2,
+  UserRound,
+  Waves,
+  Wifi,
+  Youtube
+} from "lucide-react-native";
+
+const iconMap = {
+  "alarm": AlarmClock,
+  "wifi": Wifi,
+  "bluetooth": Bluetooth,
+  "youtube": Youtube,
+  "message-text": MessageSquare,
+  "phone": Phone,
+  "whatsapp": MessageCircle,
+  "apps": LayoutGrid,
+  "robot-happy-outline": Bot,
+  "home-variant": House,
+  "widgets": LayoutGrid,
+  "history": History,
+  "cog-outline": Settings,
+  "chevron-right": ChevronRight,
+  "microphone": Mic,
+  "waveform": Waves,
+  "dots-horizontal": MoreHorizontal,
+  "send": Send,
+  "shield-check-outline": ShieldCheck,
+  "shield-check": ShieldCheck,
+  "play": Play,
+  "delete-outline": Trash2,
+  "check": Check,
+  "information-outline": Info,
+  "text-box-search-outline": FileSearch,
+  "account-box-outline": UserRound,
+  "database-outline": Database,
+  "cloud-off-outline": CloudOff
+};
+
+export function Icon({ name, size = 20, color = "#FFFFFF", strokeWidth = 2 }) {
+  const IconComponent = iconMap[name] || CircleHelp;
+  return <IconComponent size={size} color={color} strokeWidth={strokeWidth} />;
+}
