@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Alert, Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { Icon } from "../../src/components/Icon";
 import { AssistantOrb } from "../../src/components/AssistantOrb";
 import { ActionTile } from "../../src/components/ActionTile";
 import { SectionTitle } from "../../src/components/SectionTitle";
@@ -38,7 +38,7 @@ export default function HomeScreen() {
         <View style={styles.header}>
           <View style={styles.brandRow}>
             <LinearGradient colors={["#7F9AFF", "#7355D7"]} style={styles.brandIcon}>
-              <MaterialCommunityIcons name="robot-happy-outline" size={23} color="#FFFFFF" />
+              <Icon name="robot-happy-outline" size={23} color="#FFFFFF" />
             </LinearGradient>
             <View>
               <Text style={styles.brand}>MITRA <Text style={styles.brandAccent}>AI</Text></Text>
@@ -64,7 +64,7 @@ export default function HomeScreen() {
         <View style={styles.transcriptCard}>
           <View style={styles.transcriptTop}>
             <Text style={styles.cardLabel}>YOU SAID</Text>
-            <MaterialCommunityIcons name="waveform" size={18} color={theme.colors.cyan} />
+            <Icon name="waveform" size={18} color={theme.colors.cyan} />
           </View>
           <Text style={styles.transcriptText}>{transcript || "Your voice command will appear here..."}</Text>
           <View style={styles.divider} />
@@ -84,7 +84,7 @@ export default function HomeScreen() {
             onSubmitEditing={submitDraft}
           />
           <Pressable onPress={submitDraft} style={styles.sendButton}>
-            <MaterialCommunityIcons name="send" color="#FFFFFF" size={20} />
+            <Icon name="send" color="#FFFFFF" size={20} />
           </Pressable>
         </View>
 
@@ -98,7 +98,7 @@ export default function HomeScreen() {
         </View>
 
         <LinearGradient colors={["rgba(109,140,255,0.15)", "rgba(65,217,208,0.06)"]} style={styles.tipCard}>
-          <MaterialCommunityIcons name="shield-check-outline" size={22} color={theme.colors.cyan} />
+          <Icon name="shield-check-outline" size={22} color={theme.colors.cyan} />
           <View style={styles.tipCopy}>
             <Text style={styles.tipTitle}>Your privacy comes first</Text>
             <Text style={styles.tipText}>No LLM API is connected yet. Calls and messages always open the relevant app so you can confirm before sending.</Text>
