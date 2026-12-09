@@ -6,18 +6,46 @@ const clean = (value) =>
     .trim();
 
 const parseTime = (text) => {
-  const match = text.match(/\b(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)?\b/i);
-  if (!match) return null;
+  const numericMatch = text.match(/\b(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)?\b/i);
+  const hindiNumbers = {
+    एक: 1, दो: 2, तीन: 3, चार: 4, पांच: 5, पाँच: 5,
+    छह: 6, छः: 6, सात: 7, आठ: 8, नौ: 9, दस: 10,
+    ग्यारह: 11, बारह: 12
+  };
 
-  let hour = Number(match[1]);
-  const minute = Number(match[2] || 0);
-  const meridiem = (match[3] || "").toLowerCase();
+  let hour;
+  let minute = 0;
+  let meridiem = "";
+
+  if (numericMatch) {
+    hour = Number(numericMatch[1]);
+    minute = Number(numericMatch[2] || 0);
+    meridiem = (numericMatch[3] || "").toLowerCase();
+  } else {
+    const wordPattern = Object.keys(hindiNumbers).sort((a, b) => b.length - a.length).join("|");
+    const wordMatch = text.match(new RegExp("(" + wordPattern + ")\\s*(?:बजे|baje)?"));
+    if (!wordMatch) return null;
+    hour = hindiNumbers[wordMatch[1]];
+  }
+
   const saysMorning = /(subah|सुबह|morning|am)/i.test(text);
-  const saysEvening = /(shaam|शाम|raat|रात|evening|night|pm)/i.test(text);
+  const saysAfternoonOrEvening = /(dopahar|दोपहर|shaam|शाम|raat|रात|evening|afternoon|night|pm)/i.test(text);
+  const saysMidnight = /(raat|रात|midnight)/i.test(text) && hour === 12;
 
-  if (hour < 1 || hour > 12 || minute < 0 || minute > 59) return null;
-  if (meridiem === "pm" || (!meridiem && saysEvening && hour < 12)) hour = hour === 12 ? 12 : hour + 12;
-  if (meridiem === "am" || (!meridiem && saysMorning && hour === 12)) hour = hour === 12 ? 0 : hour;
+  if (minute < 0 || minute > 59) return null;
+
+  if (meridiem) {
+    if (hour < 1 || hour > 12) return null;
+    if (meridiem === "pm") hour = hour === 12 ? 12 : hour + 12;
+    if (meridiem === "am") hour = hour === 12 ? 0 : hour;
+  } else if (hour < 0 || hour > 23) {
+    return null;
+  } else if (hour <= 12) {
+    if (saysMidnight) hour = 0;
+    else if (saysAfternoonOrEvening && hour < 12) hour += 12;
+    else if (saysMorning && hour === 12) hour = 0;
+  }
+
   return { hour, minute };
 };
 
@@ -31,7 +59,7 @@ export function parseCommand(input) {
   const text = clean(input);
   if (!text) return { type: "UNKNOWN", raw: input || "" };
 
-  if (/(alarm|अलार्म|wake me|उठा दो|उठाना|जगा दो|जगाना)/i.test(text)) {
+  if (/(alarm|अलार्म|wake me|उठा दो|उठा देना|उठाना|जगा दो|जगा देना|जगाना|उठा लेना)/i.test(text)) {
     const time = parseTime(text);
     if (!time) return { type: "NEED_TIME", raw: input };
     return {
