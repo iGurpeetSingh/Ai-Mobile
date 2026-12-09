@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useRef, useState, useSyncExternalStore } from "react";
 import { Platform } from "react-native";
 import * as Speech from "expo-speech";
 import * as Haptics from "expo-haptics";
@@ -8,6 +8,7 @@ import {
 } from "expo-speech-recognition";
 import { runAssistantCommand } from "../services/assistantEngine";
 import { addHistory } from "../services/historyStore";
+import { getVoiceLanguage, subscribeVoiceLanguage } from "../services/preferencesStore";
 
 export function useAssistant() {
   const [isListening, setIsListening] = useState(false);
@@ -15,16 +16,21 @@ export function useAssistant() {
   const [transcript, setTranscript] = useState("");
   const [reply, setReply] = useState("नमस्ते! मैं Mitra हूँ। बोलकर कोई command दो।");
   const [lastIntent, setLastIntent] = useState("READY");
+  const voiceLanguage = useSyncExternalStore(
+    subscribeVoiceLanguage,
+    getVoiceLanguage,
+    getVoiceLanguage
+  );
   const finalHandled = useRef("");
 
   const speak = useCallback((text) => {
     Speech.stop();
     Speech.speak(text, {
-      language: "hi-IN",
+      language: voiceLanguage,
       rate: 0.94,
       pitch: 1.0
     });
-  }, []);
+  }, [voiceLanguage]);
 
   const runTextCommand = useCallback(async (text) => {
     const cleanText = String(text || "").trim();
@@ -74,8 +80,8 @@ export function useAssistant() {
 
   const startListening = useCallback(async () => {
     try {
-      if (Platform.OS === "web") {
-        setReply("Voice recognition के लिए Android development build चलाओ।");
+      if (Platform.OS !== "android") {
+        setReply("इस first build में voice commands Android पर उपलब्ध हैं।");
         return;
       }
       finalHandled.current = "";
@@ -87,7 +93,7 @@ export function useAssistant() {
       }
       await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       ExpoSpeechRecognitionModule.start({
-        lang: "hi-IN",
+        lang: voiceLanguage,
         interimResults: true,
         maxAlternatives: 1,
         continuous: false,
@@ -97,7 +103,7 @@ export function useAssistant() {
       setIsListening(false);
       setReply(error?.message || "Microphone शुरू नहीं हो पाया।");
     }
-  }, []);
+  }, [voiceLanguage]);
 
   const stopListening = useCallback(() => {
     ExpoSpeechRecognitionModule.stop();
@@ -110,6 +116,7 @@ export function useAssistant() {
     transcript,
     reply,
     lastIntent,
+    voiceLanguage,
     startListening,
     stopListening,
     runTextCommand
