@@ -1,18 +1,18 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { Icon } from "./Icon";
 import { theme } from "../constants/theme";
 
 export function ActionTile({ title, subtitle, icon, color = theme.colors.primary, onPress, compact = false }) {
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.card, compact && styles.compact, pressed && styles.pressed]}>
       <View style={[styles.iconBox, { backgroundColor: color + "1C" }]}>
-        <MaterialCommunityIcons name={icon} size={compact ? 21 : 24} color={color} />
+        <Icon name={icon} size={compact ? 21 : 24} color={color} />
       </View>
       <View style={styles.copy}>
         <Text style={styles.title} numberOfLines={1}>{title}</Text>
         {subtitle ? <Text style={styles.subtitle} numberOfLines={2}>{subtitle}</Text> : null}
       </View>
-      <MaterialCommunityIcons name="chevron-right" size={19} color={theme.colors.subtle} />
+      <Icon name="chevron-right" size={19} color={theme.colors.subtle} />
     </Pressable>
   );
 }
