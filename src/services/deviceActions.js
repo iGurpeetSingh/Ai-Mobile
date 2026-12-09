@@ -118,7 +118,7 @@ export async function openBluetoothSettings() {
 export async function openInstalledApp(packageName) {
   requireAndroid();
   if (!APP_LABELS[packageName]) throw new Error("यह app अभी supported app list में नहीं है।");
-  IntentLauncher.openApplication(packageName);
+  await IntentLauncher.openApplication(packageName);
   return { message: APP_LABELS[packageName] + " खोलने की request भेज दी है।" };
 }
 
