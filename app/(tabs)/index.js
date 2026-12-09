@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
   input: { flex: 1, height: 49, backgroundColor: theme.colors.surface, borderRadius: 15, borderWidth: 1, borderColor: theme.colors.border, paddingHorizontal: 15, color: theme.colors.text, fontSize: 13 },
   sendButton: { width: 49, height: 49, borderRadius: 15, backgroundColor: theme.colors.primary, alignItems: "center", justifyContent: "center" },
   actionsGrid: { flexDirection: "row", flexWrap: "wrap", gap: 9 },
-  actionWrap: { width: "48.5%" },
+  actionWrap: { width: "47%" },
   tipCard: { flexDirection: "row", gap: 12, marginTop: 22, borderRadius: 18, padding: 15, borderWidth: 1, borderColor: "rgba(109,140,255,0.18)" },
   tipCopy: { flex: 1 },
   tipTitle: { color: theme.colors.text, fontSize: 12, fontWeight: "800" },
