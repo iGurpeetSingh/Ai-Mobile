@@ -28,7 +28,8 @@
       "permissions": [
         "RECORD_AUDIO",
         "READ_CONTACTS",
-        "VIBRATE"
+        "VIBRATE",
+        "com.android.alarm.permission.SET_ALARM"
       ],
       "adaptiveIcon": {
         "backgroundColor": "#080D1B"
