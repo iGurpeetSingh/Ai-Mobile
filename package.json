@@ -7,7 +7,8 @@
     "start": "expo start",
     "android": "expo run:android",
     "prebuild:android": "expo prebuild --platform android",
-    "doctor": "npx expo-doctor"
+    "doctor": "npx expo-doctor",
+    "test:commands": "node --test scripts/command-parser.test.mjs"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "2.2.0",
