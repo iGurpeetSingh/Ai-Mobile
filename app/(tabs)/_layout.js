@@ -1,5 +1,5 @@
 import { Tabs } from "expo-router";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { Icon } from "../../src/components/Icon";
 import { theme } from "../../src/constants/theme";
 
 const icons = {
@@ -26,7 +26,7 @@ export default function TabLayout() {
         },
         tabBarLabelStyle: { fontSize: 10, fontWeight: "700" },
         tabBarIcon: ({ color, size }) => (
-          <MaterialCommunityIcons name={icons[route.name] || "circle"} size={size + 1} color={color} />
+          <Icon name={icons[route.name] || "circle"} size={size + 1} color={color} />
         )
       })}
     >
