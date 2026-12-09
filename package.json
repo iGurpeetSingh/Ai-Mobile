@@ -1,0 +1,31 @@
+{
+  "name": "mitra-ai",
+  "version": "0.1.0",
+  "private": true,
+  "main": "expo-router/entry",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo run:android",
+    "prebuild:android": "expo prebuild --platform android",
+    "doctor": "npx expo-doctor"
+  },
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "expo": "~58.1.2",
+    "expo-contacts": "~58.0.12",
+    "expo-haptics": "~58.0.8",
+    "expo-intent-launcher": "~58.0.3",
+    "expo-linear-gradient": "~58.0.4",
+    "expo-router": "~58.0.35",
+    "expo-speech": "~58.0.4",
+    "expo-speech-recognition": "^58.2.0",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-safe-area-context": "~5.6.2",
+    "react-native-screens": "~4.16.0"
+  },
+  "devDependencies": {
+    "babel-preset-expo": "~58.0.0"
+  }
+}
