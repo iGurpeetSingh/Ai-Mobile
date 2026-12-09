@@ -6,9 +6,9 @@
     "orientation": "portrait",
     "scheme": "mitraai",
     "userInterfaceStyle": "dark",
-    "newArchEnabled": true,
     "plugins": [
       "expo-router",
+      "expo-dev-client",
       [
         "expo-speech-recognition",
         {
