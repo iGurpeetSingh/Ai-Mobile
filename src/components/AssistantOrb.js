@@ -1,27 +1,50 @@
-import { useEffect, useRef } from "react";
-import { Animated, Pressable, StyleSheet, View } from "react-native";
+import { useEffect } from "react";
+import { Pressable, StyleSheet, View } from "react-native";
+import Animated, {
+  cancelAnimation,
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withSequence,
+  withTiming
+} from "react-native-reanimated";
 import { LinearGradient } from "expo-linear-gradient";
 import { Icon } from "./Icon";
 import { theme, shadow } from "../constants/theme";
 
 export function AssistantOrb({ listening, working, onPress }) {
-  const pulse = useRef(new Animated.Value(1)).current;
+  const pulse = useSharedValue(1);
 
   useEffect(() => {
-    const animation = Animated.loop(
-      Animated.sequence([
-        Animated.timing(pulse, { toValue: listening ? 1.12 : 1.035, duration: listening ? 520 : 1300, useNativeDriver: true }),
-        Animated.timing(pulse, { toValue: 1, duration: listening ? 520 : 1300, useNativeDriver: true })
-      ])
+    const target = listening ? 1.12 : 1.035;
+    const duration = listening ? 520 : 1300;
+    pulse.value = withRepeat(
+      withSequence(
+        withTiming(target, { duration, easing: Easing.inOut(Easing.ease) }),
+        withTiming(1, { duration, easing: Easing.inOut(Easing.ease) })
+      ),
+      -1,
+      false
     );
-    animation.start();
-    return () => animation.stop();
+
+    return () => cancelAnimation(pulse);
   }, [listening, pulse]);
+
+  const animatedHaloStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: pulse.value }]
+  }));
 
   return (
     <View style={styles.stage}>
-      <Animated.View style={[styles.halo, { transform: [{ scale: pulse }] }]} />
-      <Pressable accessibilityRole="button" accessibilityLabel={listening ? "Stop listening" : "Start voice command"} onPress={onPress} style={styles.button}>
+      <Animated.View style={[styles.halo, animatedHaloStyle]} />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={listening ? "Stop listening" : "Start voice command"}
+        accessibilityState={{ busy: working }}
+        onPress={onPress}
+        style={styles.button}
+      >
         <LinearGradient
           colors={listening ? ["#70E6DB", "#4B7BFF", "#6746D8"] : ["#6C8DFF", "#5865D9", "#7B55D6"]}
           start={{ x: 0.1, y: 0 }}
