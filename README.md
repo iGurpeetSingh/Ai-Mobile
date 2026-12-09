@@ -1,66 +1,79 @@
-# Mitra AI — Personal Android Assistant
+# Mitra AI — Personal Android Voice Assistant
 
-Mitra AI is a JavaScript-first Android voice assistant. The first milestone is intentionally **API-free**: it uses the phone's speech-recognition service, local command parsing, Android intents, and on-device text-to-speech. An LLM provider is added only in a later milestone.
+Mitra AI is a JavaScript-first Android assistant for a Motorola phone. The current milestone is deliberately **API-free**: it combines Android speech recognition, local command parsing, Android intents, text-to-speech, and on-device history.
 
-## Stack
+## Current build
 
-- Expo SDK 58 / React Native 0.88 / React 19.3
-- JavaScript (no TypeScript requirement)
-- Expo Router for navigation
-- expo-speech-recognition for native speech-to-text
-- expo-speech for text-to-speech
-- expo-intent-launcher for Android system intents
-- expo-contacts for contact lookup
-- AsyncStorage for local activity history
-- Expo Linear Gradient and Expo Haptics for UI polish
+- **App:** React Native + JavaScript, Expo SDK 58, Expo Router
+- **Voice input:** `expo-speech-recognition` using the Android speech-recognition service
+- **Voice output:** `expo-speech` using the Android text-to-speech engine
+- **Phone actions:** Android intents through `expo-intent-launcher` and React Native Linking
+- **Contacts:** `expo-contacts/legacy`, requested only when a contact action is used
+- **History and preferences:** AsyncStorage, stored on the phone
+- **UI:** Expo Vector Icons, Linear Gradient, Haptics, React Native Animated
 
-## Current API-free features
+## What is implemented in this API-free milestone
 
-- Tap-to-talk Hindi/English voice input
-- Local command parser for alarm, call, SMS, WhatsApp, Wi-Fi settings, Bluetooth settings, and selected apps
+- Hindi and English voice input selection (saved locally)
+- Tap-to-talk voice capture; no always-listening wake-word service yet
+- Local command understanding for alarms, contact calls, SMS drafts, WhatsApp links, Wi-Fi/Bluetooth settings, help, and a small app-launch allowlist
 - Android Clock alarm intent
 - Contact lookup after permission
-- Call opens the phone dialer; it does not place a call silently
-- SMS/WhatsApp opens a pre-filled compose/chat screen; the user sends the message
-- Wi-Fi/Bluetooth commands open Android settings; Android restricts third-party apps from silently toggling these radios on modern versions
-- Text-to-speech reply
-- Local action history
+- Call opens the dialer; the user presses Call
+- SMS and WhatsApp open a prepared composer/chat; the user presses Send
+- Wi-Fi and Bluetooth open Android settings; the app does not silently toggle system radios
+- Local activity history with clear-history action
+- Dashboard, Tools, Activity, and Settings screens
+- GitHub Actions workflow for dependency and Android JavaScript bundle checks
 
-## Important platform limits
+## Platform and safety limits
 
-- This is a tap-to-talk first build, not an always-listening wake-word service.
-- Android's standard SET_ALARM intent sets a clock time, but it does not guarantee a calendar-date-specific "tomorrow" alarm. Verify the alarm in the Clock app.
-- A custom background wake-word service, exact one-shot alarm scheduler, direct call permissions, and deeper device controls require additional native Android work and explicit user permissions.
-- Speech recognition availability/offline language packs depend on the Android device's installed speech service. No Mitra/OpenRouter API key is required for the first build.
+- This is a **tap-to-talk** first build. A background “Hey Mitra” wake-word service is a separate native Android milestone.
+- Android's `ACTION_SET_ALARM` intent accepts a time-of-day and can request the Clock app to create an alarm. It does not provide a one-off calendar date such as “tomorrow”; the current action therefore does not promise an exact date-specific alarm. Confirm the resulting alarm in the Clock app.
+- Calls and messages are not silently sent. The relevant phone app opens so the user can review and confirm.
+- Android restricts third-party apps from silently enabling/disabling Wi-Fi on modern versions. Mitra opens system settings instead.
+- Speech recognition language and offline availability depend on the speech service and language packs installed on the phone.
+- A native development build is required for the speech-recognition config plugin. Expo Go is not sufficient for testing the complete voice feature.
 
-## Run locally
+## Run on a Motorola Android phone
 
-1. Install Node.js 22.13+ and Android Studio with the Android SDK.
-2. Clone this repository and run `npm install`.
-3. Run `npx expo install --fix` to align Expo modules with SDK 58.
-4. Run `npx expo prebuild --platform android`.
-5. Connect the Motorola phone with USB debugging enabled, then run `npx expo run:android`.
-6. Grant microphone permission when prompted. Grant Contacts only when you use contact-based calling or messaging.
+Requirements: Node.js 22.13+, Android Studio with Android SDK, USB cable, and USB debugging enabled on the phone.
 
-Use `npx expo start --dev-client` after the development build is installed.
+```bash
+git clone https://github.com/iGurpeetSingh/Ai-Mobile.git
+cd Ai-Mobile
+npm install
+npx expo install --fix
+npx expo-doctor
+npx expo prebuild --platform android
+npx expo run:android
+```
 
-## API integration — intentionally postponed
+For subsequent Metro sessions:
 
-No API key is included or required in the current milestone.
+```bash
+npx expo start --dev-client
+```
 
-Planned integrations:
-1. **OpenRouter API** — optional LLM brain for flexible natural-language understanding. Configure a Free model only; never commit the API key.
-2. **Home Assistant REST/WebSocket API** — optional, only when smart lights/switches are available and a Home Assistant instance is configured.
-3. **No cloud speech API is planned by default** — speech recognition and TTS use Android services/libraries.
+Grant microphone permission when prompted. Contacts permission is requested only when a command needs to find a contact.
 
-## Project structure
+## API integration is intentionally postponed
 
-- `app/` — screens and navigation
-- `src/components/` — reusable UI components
-- `src/services/` — local command parsing and device actions
-- `src/store/` — app state and preferences
+No external AI API is connected in this milestone. Read [API_PLAN.md](./API_PLAN.md) before adding integrations.
+
+**Do not place provider secrets in the Android app or an `EXPO_PUBLIC_*` variable.** OpenRouter and Home Assistant credentials must be kept out of the public mobile bundle.
+
+## Repository layout
+
+- `app/` — navigation and screens
+- `src/components/` — reusable UI
 - `src/constants/` — design tokens
+- `src/data/` — tools and quick-action catalog
+- `src/hooks/` — voice assistant state and events
+- `src/services/` — local command parsing, device actions, preferences, and history
+- `src/config/` — API integration switch (currently disabled)
+- `.github/workflows/` — CI bundle checks
 
 ## Security
 
-Never commit API keys, private credentials, contact exports, or personal phone numbers. The app asks for permissions only when a feature needs them.
+Never commit real API keys, access tokens, contact exports, or personal phone numbers. Request permissions only when a feature needs them. The app is not a replacement for emergency calling or critical alarm hardware.
