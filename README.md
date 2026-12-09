@@ -10,7 +10,7 @@ Mitra AI is a JavaScript-first Android assistant for a Motorola phone. The curre
 - **Phone actions:** Android intents through `expo-intent-launcher` and React Native Linking
 - **Contacts:** `expo-contacts/legacy`, requested only when a contact action is used
 - **History and preferences:** AsyncStorage, stored on the phone
-- **UI:** Expo Vector Icons, Linear Gradient, Haptics, React Native Animated
+- **UI:** Lucide React Native icons, Expo Linear Gradient, Haptics, React Native Animated
 
 ## What is implemented in this API-free milestone
 
