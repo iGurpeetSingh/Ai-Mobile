@@ -1,15 +1,26 @@
 import { parseCommand } from "./commandParser";
 import { executeDeviceAction } from "./deviceActions";
+import { askRemoteAssistant } from "./remoteAssistant";
 
 export async function runAssistantCommand(text) {
   const intent = parseCommand(text);
 
   if (intent.type === "UNKNOWN") {
-    return {
-      ok: false,
-      intent: intent.type,
-      message: "यह command अभी समझ नहीं आया। छोटे और साफ निर्देश बोलो, या बाद में LLM जोड़कर natural-language understanding बेहतर करेंगे।"
-    };
+    try {
+      const remote = await askRemoteAssistant(text);
+      return {
+        ok: true,
+        intent: "AI_RESPONSE",
+        message: remote.answer,
+        model: remote.model
+      };
+    } catch (error) {
+      return {
+        ok: false,
+        intent: "AI_UNAVAILABLE",
+        message: error?.message || "AI अभी उपलब्ध नहीं है। तुम्हारे local phone commands फिर भी काम करते रहेंगे।"
+      };
+    }
   }
 
   if (intent.type === "NEED_TIME") {
