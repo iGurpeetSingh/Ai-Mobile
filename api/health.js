@@ -48,9 +48,17 @@ function validHomeAssistantUrl(value) {
   }
 }
 
+function hasTextContent(content) {
+  if (typeof content === "string") return content.trim().length > 0;
+  if (Array.isArray(content)) {
+    return content.some(part => String(part?.text || "").trim().length > 0);
+  }
+  return false;
+}
+
 async function probeOpenRouter(apiKey) {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 12_000);
+  const timeout = setTimeout(() => controller.abort(), 18_000);
   try {
     const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
@@ -61,26 +69,30 @@ async function probeOpenRouter(apiKey) {
       },
       body: JSON.stringify({
         model: process.env.OPENROUTER_MODEL || "openrouter/free",
-        max_tokens: 16,
+        max_tokens: 512,
         temperature: 0,
-        messages: [{ role: "user", content: "Reply with exactly one word: OK" }]
+        messages: [{ role: "user", content: "Say OK." }]
       }),
       signal: controller.signal
     });
     const body = await response.json().catch(() => ({}));
-    const content = body?.choices?.[0]?.message?.content;
-    const hasAnswer = typeof content === "string" ? content.trim().length > 0 : Array.isArray(content) && content.some(part => String(part?.text || "").trim());
+    const choice = body?.choices?.[0];
+    const finishReason = choice?.finish_reason || null;
+    const hasAnswer = hasTextContent(choice?.message?.content);
     let status = "connected";
     if (response.status === 401 || response.status === 403) status = "invalid_key";
     else if (response.status === 429) status = "rate_limited";
-    else if (!response.ok || body?.error || body?.choices?.[0]?.error) status = "provider_error";
+    else if (!response.ok || body?.error || choice?.error) status = "provider_error";
+    else if (!hasAnswer && finishReason === "length") status = "output_limit";
     else if (!hasAnswer) status = "empty_response";
 
     return {
       configured: true,
-      connected: response.ok && !body?.error && !body?.choices?.[0]?.error && hasAnswer,
+      connected: response.ok && !body?.error && !choice?.error && hasAnswer,
       status,
-      httpStatus: response.status
+      httpStatus: response.status,
+      ...(finishReason ? { finishReason } : {}),
+      ...(body?.model ? { model: body.model } : {})
     };
   } catch (error) {
     return {
@@ -113,7 +125,9 @@ async function probeHomeAssistant(baseUrl, token) {
         ? "invalid_token"
         : response.status === 400
           ? "proxy_configuration"
-          : "http_error";
+          : response.status === 502 || response.status === 503
+            ? "tunnel_unavailable"
+            : "http_error";
     return {
       configured: true,
       connected: response.ok,
