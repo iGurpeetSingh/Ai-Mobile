@@ -33,7 +33,7 @@ export default function HomeScreen() {
   const handleMic = () => {
     if (isWakeModeActive) {
       stopWakeWordMode();
-      setConnectionSummary("Mitra voice activation बंद है।");
+      setConnectionSummary("Guri voice activation बंद है।");
     } else if (isListening) {
       stopListening();
     } else {
@@ -41,10 +41,10 @@ export default function HomeScreen() {
     }
   };
 
-  const toggleMitra = async () => {
+  const toggleGuri = async () => {
     if (isWakeModeActive) {
       stopWakeWordMode();
-      setConnectionSummary("Mitra voice activation बंद है।");
+      setConnectionSummary("Guri voice activation बंद है।");
       return;
     }
 
@@ -53,7 +53,7 @@ export default function HomeScreen() {
     setStarting(false);
     if (!result.ok) {
       setConnectionSummary(result.message);
-      Alert.alert("Mitra AI", result.message);
+      Alert.alert("Guri AI", result.message);
       return;
     }
 
@@ -78,7 +78,7 @@ export default function HomeScreen() {
 
   const runQuick = async (command) => {
     const result = await runTextCommand(command);
-    if (result && !result.ok) Alert.alert("Mitra", result.message);
+    if (result && !result.ok) Alert.alert("Guri", result.message);
   };
 
   return (
@@ -90,7 +90,7 @@ export default function HomeScreen() {
               <Icon name="robot-happy-outline" size={23} color="#FFFFFF" />
             </LinearGradient>
             <View>
-              <Text style={styles.brand}>MITRA <Text style={styles.brandAccent}>AI</Text></Text>
+              <Text style={styles.brand}>GURI <Text style={styles.brandAccent}>AI</Text></Text>
               <Text style={styles.brandCaption}>YOUR PERSONAL ASSISTANT</Text>
             </View>
           </View>
@@ -103,14 +103,14 @@ export default function HomeScreen() {
         <View style={styles.greeting}>
           <Text style={styles.eyebrow}>HELLO THERE</Text>
           <Text style={styles.heading}>What can I do{"\n"}<Text style={styles.headingAccent}>for you today?</Text></Text>
-          <Text style={styles.description}>Tap Start Mitra, then say “Hey Mitra” followed by a command. Local phone actions run first; general questions use Mitra's AI backend.</Text>
+          <Text style={styles.description}>Tap Start Guri, then say “Hey Guri” followed by a command. Local phone actions run first; general questions use Guri's AI backend.</Text>
         </View>
 
         <Pressable
           accessibilityRole="button"
           accessibilityState={{ disabled: starting, selected: isWakeModeActive }}
           disabled={starting}
-          onPress={toggleMitra}
+          onPress={toggleGuri}
           style={({ pressed }) => [
             styles.startButton,
             isWakeModeActive && styles.stopButton,
@@ -121,11 +121,11 @@ export default function HomeScreen() {
           {starting
             ? <ActivityIndicator color="#FFFFFF" size="small" />
             : <Icon name={isWakeModeActive ? "mic-off" : "power"} size={19} color="#FFFFFF" />}
-          <Text style={styles.startButtonText}>{starting ? "STARTING MITRA..." : isWakeModeActive ? "STOP MITRA" : "START MITRA"}</Text>
+          <Text style={styles.startButtonText}>{starting ? "STARTING GURI..." : isWakeModeActive ? "STOP GURI" : "START GURI"}</Text>
           <View style={[styles.buttonDot, isWakeModeActive && styles.activeButtonDot]} />
         </Pressable>
         <Text style={styles.connectionText}>{connectionSummary}</Text>
-        <Text style={styles.wakeHint}>जब चालू हो, बोलें: “Hey Mitra” फिर अपना command बोलें। यह wake mode app खुला रहने पर काम करता है; screen-lock/background wake service अभी शामिल नहीं है।</Text>
+        <Text style={styles.wakeHint}>जब चालू हो, बोलें: “Hey Guri” फिर अपना command बोलें। यह wake mode app खुला रहने पर काम करता है; screen-lock/background wake service अभी शामिल नहीं है।</Text>
 
         <AssistantOrb
           listening={isListening && !isWakeModeActive}
@@ -135,7 +135,7 @@ export default function HomeScreen() {
           onPress={handleMic}
         />
         {!isWakeModeActive ? <Text style={styles.micLabel}>{isWorking ? "WORKING ON IT..." : isListening ? "I'M LISTENING..." : "TAP TO TALK"}</Text> : null}
-        {isWakeModeActive && isWakeWordAwake ? <Text style={styles.micLabel}>MITRA IS AWAKE</Text> : null}
+        {isWakeModeActive && isWakeWordAwake ? <Text style={styles.micLabel}>GURI IS AWAKE</Text> : null}
         {!isWakeModeActive ? <Text style={styles.micHint}>Hindi and English voice commands</Text> : null}
 
         <View style={styles.transcriptCard}>
@@ -145,7 +145,7 @@ export default function HomeScreen() {
           </View>
           <Text style={styles.transcriptText}>{transcript || "Your voice command will appear here..."}</Text>
           <View style={styles.divider} />
-          <Text style={styles.cardLabel}>MITRA'S RESPONSE</Text>
+          <Text style={styles.cardLabel}>GURI'S RESPONSE</Text>
           <Text style={styles.replyText}>{reply}</Text>
           <Text style={styles.intentText}>MODE: {lastIntent.replace(/_/g, " ")}</Text>
         </View>
