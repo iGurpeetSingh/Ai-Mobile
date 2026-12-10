@@ -27,5 +27,7 @@ test("ordinary speech does not trigger wake mode", () => {
 test("orb close phrases are recognized without stopping wake mode", () => {
   assert.equal(isCloseWakeCommand("बंद कर दो"), true);
   assert.equal(isCloseWakeCommand("close the orb"), true);
+  assert.equal(isCloseWakeCommand("off kar do"), true);
+  assert.equal(isCloseWakeCommand("band ho jao"), true);
   assert.equal(isCloseWakeCommand("Bluetooth off करो"), false);
 });
