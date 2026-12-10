@@ -33,13 +33,13 @@ async function findPhoneForContact(contactName) {
     fields: [Contacts.Fields.PhoneNumbers],
     pageSize: 1000
   });
-  const query = String(contactName || "").toLocaleLowerCase().trim();
+  const query = String(contactName || "").toLocaleLowerCase().replace(/\\b(bhai|brother|जी|जीजी|भाई|भैया)\\b/gi, "").replace(/\\s+/g, " ").trim();
   const matches = (response.data || []).filter((contact) => {
     const fullName = [contact.name, contact.firstName, contact.middleName, contact.lastName]
       .filter(Boolean)
       .join(" ")
       .toLocaleLowerCase();
-    return fullName.includes(query);
+    const normalizedName = fullName.replace(/\\b(bhai|brother|जी|जीजी|भाई|भैया)\\b/gi, "").replace(/\\s+/g, " ").trim();\n    return normalizedName.includes(query) || query.split(" ").filter(Boolean).every((part) => normalizedName.includes(part));
   });
 
   const contactsWithPhone = matches.filter((contact) =>
@@ -56,7 +56,7 @@ async function findPhoneForContact(contactName) {
   return normalizePhone(contactsWithPhone[0].phoneNumbers[0].number);
 }
 
-export async function setTimer({ seconds, label = "Mitra AI timer" }) {
+export async function setTimer({ seconds, label = "Guri timer" }) {
   requireAndroid();
   if (!Number.isInteger(seconds) || seconds < 1 || seconds > 86400) {
     throw new Error("Timer की अवधि 1 सेकंड से 24 घंटे के बीच होनी चाहिए।");
@@ -71,7 +71,7 @@ export async function setTimer({ seconds, label = "Mitra AI timer" }) {
   return { message: Math.round(seconds / 60) + " मिनट का timer Android Clock को भेज दिया है। Clock app में timer confirm कर लो।" };
 }
 
-export async function setAlarm({ hour, minute, label = "Mitra AI alarm" }) {
+export async function setAlarm({ hour, minute, label = "Guri alarm" }) {
   requireAndroid();
   if (!Number.isInteger(hour) || hour < 0 || hour > 23 || !Number.isInteger(minute) || minute < 0 || minute > 59) {
     throw new Error("अलार्म का समय सही नहीं है।");
