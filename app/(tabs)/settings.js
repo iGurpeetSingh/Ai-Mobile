@@ -126,7 +126,7 @@ export default function SettingsScreen() {
 
         <Text style={styles.section}>PHONE FEATURES</Text>
         <View style={styles.panel}>
-          <SettingRow icon="microphone" title="Microphone" detail="Permission requested when you tap the mic" value="On demand" color={theme.colors.cyan} />
+          <SettingRow icon="microphone" title="Microphone" detail="Wake phrase runs while Mitra stays active" value="Start / Stop" color={theme.colors.cyan} />
           <View style={styles.divider} />
           <SettingRow icon="account-box-outline" title="Contacts" detail="Permission requested only for contact actions" value="On demand" color={theme.colors.green} />
           <View style={styles.divider} />
@@ -137,8 +137,8 @@ export default function SettingsScreen() {
         <View style={styles.aboutCard}>
           <View style={styles.aboutIcon}><Icon name="robot-happy-outline" color="#FFFFFF" size={28} /></View>
           <View style={{ flex: 1 }}>
-            <Text style={styles.aboutTitle}>Mitra AI · 0.2.0</Text>
-            <Text style={styles.aboutText}>Local phone commands with a private OpenRouter AI backend. Home Assistant connectivity can be checked here; smart-device control will be enabled after secure device pairing.</Text>
+            <Text style={styles.aboutTitle}>Mitra AI · 0.3.0</Text>
+            <Text style={styles.aboutText}>Local phone commands, in-app wake phrase mode, and a private OpenRouter AI backend. Screen-off background wake and smart-device control require additional native service and secure device pairing.</Text>
           </View>
         </View>
 
