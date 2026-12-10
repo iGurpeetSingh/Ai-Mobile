@@ -16,7 +16,7 @@ function normalizeSpeech(value) {
   return String(value || "")
     .toLocaleLowerCase("hi-IN")
     .replace(/[,.!?;:।]+/g, " ")
-    .replace(/\\s+/g, " ")
+    .replace(/\s+/g, " ")
     .trim();
 }
 
@@ -33,5 +33,23 @@ export function parseWakePhrase(value) {
 
 export function isCloseWakeCommand(value) {
   const normalized = normalizeSpeech(value);
-  return /^(?:please\\s+)?(?:orb\\s+)?(?:बंद कर दो|बंद करो|बंद हो जाओ|ऑफ कर दो|ऑफ करो|सो जाओ|चुप हो जाओ|off|close|close the orb|hide|hide yourself|go to sleep|stop showing)$/i.test(normalized);
+  const closeCommands = new Set([
+    "बंद कर दो",
+    "बंद करो",
+    "बंद हो जाओ",
+    "ऑफ कर दो",
+    "ऑफ करो",
+    "सो जाओ",
+    "चुप हो जाओ",
+    "off",
+    "close",
+    "close the orb",
+    "hide",
+    "hide yourself",
+    "go to sleep",
+    "stop showing",
+    "please close",
+    "orb बंद कर दो"
+  ]);
+  return closeCommands.has(normalized);
 }
