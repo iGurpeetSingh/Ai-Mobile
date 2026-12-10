@@ -56,6 +56,21 @@ async function findPhoneForContact(contactName) {
   return normalizePhone(contactsWithPhone[0].phoneNumbers[0].number);
 }
 
+export async function setTimer({ seconds, label = "Mitra AI timer" }) {
+  requireAndroid();
+  if (!Number.isInteger(seconds) || seconds < 1 || seconds > 86400) {
+    throw new Error("Timer की अवधि 1 सेकंड से 24 घंटे के बीच होनी चाहिए।");
+  }
+  await IntentLauncher.startActivityAsync("android.intent.action.SET_TIMER", {
+    extra: {
+      "android.intent.extra.alarm.LENGTH": seconds,
+      "android.intent.extra.alarm.MESSAGE": label,
+      "android.intent.extra.alarm.SKIP_UI": true
+    }
+  });
+  return { message: Math.round(seconds / 60) + " मिनट का timer Android Clock को भेज दिया है। Clock app में timer confirm कर लो।" };
+}
+
 export async function setAlarm({ hour, minute, label = "Mitra AI alarm" }) {
   requireAndroid();
   if (!Number.isInteger(hour) || hour < 0 || hour > 23 || !Number.isInteger(minute) || minute < 0 || minute > 59) {
@@ -127,6 +142,10 @@ export async function executeDeviceAction(intent) {
   switch (intent.type) {
     case "SET_ALARM":
       return setAlarm(payload);
+    case "SET_TIMER":
+      return setTimer(payload);
+    case "NEED_TIMER_DURATION":
+      throw new Error("कितने समय का timer लगाना है? उदाहरण: 10 मिनट का timer लगाओ।");
     case "CALL_CONTACT":
       return openDialer(payload.contactName);
     case "SEND_SMS":
@@ -140,7 +159,7 @@ export async function executeDeviceAction(intent) {
     case "OPEN_APP":
       return openInstalledApp(payload.packageName);
     case "HELP":
-      return { message: "मैं अभी alarm, contact call, SMS draft, WhatsApp chat, Wi-Fi/Bluetooth settings और YouTube/Chrome/Gmail/Maps खोल सकता हूँ।" };
+      return { message: "मैं alarm, timer, contact call, SMS draft, WhatsApp chat, Wi-Fi/Bluetooth settings और YouTube/Chrome/Gmail/Maps खोल सकता हूँ।" };
     default:
       throw new Error("यह command अभी local tools में उपलब्ध नहीं है।");
   }
