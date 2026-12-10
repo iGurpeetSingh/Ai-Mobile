@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Alert, Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Alert, Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { Icon } from "../../src/components/Icon";
@@ -8,15 +8,64 @@ import { ActionTile } from "../../src/components/ActionTile";
 import { SectionTitle } from "../../src/components/SectionTitle";
 import { quickActions } from "../../src/data/quickActions";
 import { useAssistant } from "../../src/hooks/useAssistant";
+import { checkBackendConnections } from "../../src/services/remoteAssistant";
 import { theme } from "../../src/constants/theme";
 
 export default function HomeScreen() {
   const [draft, setDraft] = useState("");
-  const { isListening, isWorking, transcript, reply, lastIntent, startListening, stopListening, runTextCommand } = useAssistant();
+  const [starting, setStarting] = useState(false);
+  const [connectionSummary, setConnectionSummary] = useState("Voice activation बंद है।");
+  const {
+    isListening,
+    isWorking,
+    isWakeModeActive,
+    isWakeWordAwake,
+    transcript,
+    reply,
+    lastIntent,
+    startListening,
+    stopListening,
+    startWakeWordMode,
+    stopWakeWordMode,
+    runTextCommand
+  } = useAssistant();
 
   const handleMic = () => {
-    if (isListening) stopListening();
-    else startListening();
+    if (isWakeModeActive) {
+      stopWakeWordMode();
+      setConnectionSummary("Mitra voice activation बंद है।");
+    } else if (isListening) {
+      stopListening();
+    } else {
+      startListening();
+    }
+  };
+
+  const toggleMitra = async () => {
+    if (isWakeModeActive) {
+      stopWakeWordMode();
+      setConnectionSummary("Mitra voice activation बंद है।");
+      return;
+    }
+
+    setStarting(true);
+    const result = await startWakeWordMode();
+    setStarting(false);
+    if (!result.ok) {
+      setConnectionSummary(result.message);
+      Alert.alert("Mitra AI", result.message);
+      return;
+    }
+
+    setConnectionSummary("Mic listener चालू है। Cloud services की जाँच हो रही है...");
+    try {
+      const health = await checkBackendConnections();
+      const openRouter = health?.services?.openRouter?.connected ? "AI connected" : "AI offline";
+      const homeAssistant = health?.services?.homeAssistant?.connected ? "Home Assistant connected" : "Home Assistant offline";
+      setConnectionSummary(`${openRouter} • ${homeAssistant}`);
+    } catch {
+      setConnectionSummary("Voice listener चालू है • Cloud backend अभी नहीं जुड़ पाया।");
+    }
   };
 
   const submitDraft = async () => {
@@ -47,19 +96,47 @@ export default function HomeScreen() {
           </View>
           <View style={styles.localBadge}>
             <View style={styles.dot} />
-            <Text style={styles.localText}>AI + LOCAL</Text>
+            <Text style={styles.localText}>{isWakeModeActive ? "VOICE ON" : "AI + LOCAL"}</Text>
           </View>
         </View>
 
         <View style={styles.greeting}>
           <Text style={styles.eyebrow}>HELLO THERE</Text>
           <Text style={styles.heading}>What can I do{"\n"}<Text style={styles.headingAccent}>for you today?</Text></Text>
-          <Text style={styles.description}>Tap the orb and speak naturally. Phone actions run locally; questions can use Mitra's private AI backend.</Text>
+          <Text style={styles.description}>Tap Start Mitra, then say “Hey Mitra” followed by a command. Local phone actions run first; general questions use Mitra's AI backend.</Text>
         </View>
 
-        <AssistantOrb listening={isListening} working={isWorking} onPress={handleMic} />
-        <Text style={styles.micLabel}>{isWorking ? "WORKING ON IT..." : isListening ? "I'M LISTENING..." : "TAP TO TALK"}</Text>
-        <Text style={styles.micHint}>Hindi and English voice commands</Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ disabled: starting, selected: isWakeModeActive }}
+          disabled={starting}
+          onPress={toggleMitra}
+          style={({ pressed }) => [
+            styles.startButton,
+            isWakeModeActive && styles.stopButton,
+            pressed && styles.buttonPressed,
+            starting && styles.buttonDisabled
+          ]}
+        >
+          {starting
+            ? <ActivityIndicator color="#FFFFFF" size="small" />
+            : <Icon name={isWakeModeActive ? "mic-off" : "power"} size={19} color="#FFFFFF" />}
+          <Text style={styles.startButtonText}>{starting ? "STARTING MITRA..." : isWakeModeActive ? "STOP MITRA" : "START MITRA"}</Text>
+          <View style={[styles.buttonDot, isWakeModeActive && styles.activeButtonDot]} />
+        </Pressable>
+        <Text style={styles.connectionText}>{connectionSummary}</Text>
+        <Text style={styles.wakeHint}>जब चालू हो, बोलें: “Hey Mitra” फिर अपना command बोलें। यह wake mode app खुला रहने पर काम करता है; screen-lock/background wake service अभी शामिल नहीं है।</Text>
+
+        <AssistantOrb
+          listening={isListening && !isWakeModeActive}
+          working={isWorking}
+          armed={isWakeModeActive}
+          awake={isWakeWordAwake}
+          onPress={handleMic}
+        />
+        {!isWakeModeActive ? <Text style={styles.micLabel}>{isWorking ? "WORKING ON IT..." : isListening ? "I'M LISTENING..." : "TAP TO TALK"}</Text> : null}
+        {isWakeModeActive && isWakeWordAwake ? <Text style={styles.micLabel}>MITRA IS AWAKE</Text> : null}
+        {!isWakeModeActive ? <Text style={styles.micHint}>Hindi and English voice commands</Text> : null}
 
         <View style={styles.transcriptCard}>
           <View style={styles.transcriptTop}>
@@ -125,7 +202,16 @@ const styles = StyleSheet.create({
   eyebrow: { color: theme.colors.cyan, fontWeight: "800", fontSize: 10, letterSpacing: 2 },
   heading: { color: theme.colors.text, fontSize: 32, lineHeight: 38, fontWeight: "900", marginTop: 9, letterSpacing: -0.8 },
   headingAccent: { color: theme.colors.primaryBright },
-  description: { color: theme.colors.muted, fontSize: 13, lineHeight: 20, marginTop: 10, maxWidth: 320 },
+  description: { color: theme.colors.muted, fontSize: 13, lineHeight: 20, marginTop: 10, maxWidth: 330 },
+  startButton: { marginTop: 22, minHeight: 54, borderRadius: 17, backgroundColor: "#315DDA", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 11, paddingHorizontal: 18 },
+  stopButton: { backgroundColor: "#263A66" },
+  buttonPressed: { opacity: 0.82, transform: [{ scale: 0.99 }] },
+  buttonDisabled: { opacity: 0.68 },
+  startButtonText: { color: "#FFFFFF", fontSize: 12, fontWeight: "900", letterSpacing: 1.5 },
+  buttonDot: { position: "absolute", right: 18, width: 8, height: 8, borderRadius: 4, backgroundColor: "#B8C8FF" },
+  activeButtonDot: { backgroundColor: "#62F5D0" },
+  connectionText: { color: theme.colors.cyan, fontSize: 10, textAlign: "center", marginTop: 10, fontWeight: "700" },
+  wakeHint: { color: theme.colors.subtle, fontSize: 10, lineHeight: 15, textAlign: "center", marginTop: 7, marginBottom: 1 },
   micLabel: { textAlign: "center", color: theme.colors.text, fontSize: 11, fontWeight: "900", letterSpacing: 2, marginTop: -5 },
   micHint: { textAlign: "center", color: theme.colors.subtle, fontSize: 11, marginTop: 5 },
   transcriptCard: { marginTop: 23, padding: 16, backgroundColor: theme.colors.surface, borderRadius: 20, borderWidth: 1, borderColor: theme.colors.border },
