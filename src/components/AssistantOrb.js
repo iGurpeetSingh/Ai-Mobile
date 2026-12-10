@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import Animated, {
   cancelAnimation,
@@ -23,8 +23,10 @@ const BLOBS = [
 ];
 
 export function AssistantOrb({ listening, working, armed = false, awake = false, onPress }) {
+  const [visible, setVisible] = useState(!armed || awake || working);
   const spin = useSharedValue(0);
   const pulse = useSharedValue(1);
+  const entrance = useSharedValue(1);
 
   useEffect(() => {
     spin.value = withRepeat(
@@ -53,18 +55,31 @@ export function AssistantOrb({ listening, working, armed = false, awake = false,
     };
   }, [awake, listening, pulse, spin, working]);
 
+  useEffect(() => {
+    if (armed && !awake && !working) {
+      entrance.value = withTiming(0.06, { duration: 720, easing: Easing.inOut(Easing.ease) });
+      const timer = setTimeout(() => setVisible(false), 740);
+      return () => clearTimeout(timer);
+    }
+
+    setVisible(true);
+    entrance.value = withTiming(1, { duration: 520, easing: Easing.out(Easing.ease) });
+    return undefined;
+  }, [armed, awake, entrance, working]);
+
   const orbStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: pulse.value }]
+    transform: [{ scale: pulse.value * entrance.value }],
+    opacity: entrance.value
   }));
   const blobStyle = useAnimatedStyle(() => ({
     transform: [{ rotate: `${spin.value * 360}deg` }, { scale: 1.08 }]
   }));
   const haloStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: pulse.value * 1.08 }],
-    opacity: listening || working || awake ? 0.9 : 0.52
+    transform: [{ scale: pulse.value * entrance.value * 1.08 }],
+    opacity: (listening || working || awake ? 0.9 : 0.52) * entrance.value
   }));
 
-  if (armed && !awake && !working) return null;
+  if (!visible) return null;
 
   return (
     <View style={styles.stage}>
