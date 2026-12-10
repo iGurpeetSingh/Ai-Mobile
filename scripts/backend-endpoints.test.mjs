@@ -147,3 +147,23 @@ test("assistant endpoint rate-limits repeated requests from one client key", asy
   assert.equal(upstreamCalls, 8);
   restoreEnvironment();
 });
+
+
+test("health endpoint distinguishes an empty OpenRouter completion from a connected response", async () => {
+  process.env.OPENROUTER_API_KEY = "openrouter-server-secret";
+  process.env.HOME_ASSISTANT_URL = "";
+  process.env.HOME_ASSISTANT_TOKEN = "";
+  global.fetch = async () => ({
+    ok: true,
+    status: 200,
+    json: async () => ({ choices: [{ message: { content: "" } }] })
+  });
+  const res = createResponse();
+
+  await healthHandler(request("GET", "198.51.100.15", undefined, { probe: "1" }), res);
+
+  assert.equal(res.body.services.openRouter.connected, false);
+  assert.equal(res.body.services.openRouter.status, "empty_response");
+  assert.equal(res.body.services.openRouter.httpStatus, 200);
+  restoreEnvironment();
+});
