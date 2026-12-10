@@ -1,6 +1,6 @@
 # Mitra AI — Personal Android Voice Assistant
 
-Mitra AI is a Hindi/English Android voice assistant built with React Native and Expo. Version 0.2.x connects local phone commands to a private Vercel backend for OpenRouter AI replies and Home Assistant connection diagnostics.
+Mitra AI is a Hindi/English Android voice assistant built with React Native and Expo. Version 0.3.0 connects local phone commands to a private Vercel backend for OpenRouter AI replies and Home Assistant connection diagnostics.
 
 ## Current build
 
