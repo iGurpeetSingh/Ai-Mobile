@@ -141,7 +141,9 @@ export const supportedCommandExamples = [
   "Set a timer for 30 seconds",
   "Wi-Fi settings खोलो",
   "Bluetooth settings खोलो",
-  "YouTube खोलो",\n  "ओपन यूट्यूब",\n  "Guri सुमित भाई को कॉल करो",
+  "YouTube खोलो",
+  "ओपन यूट्यूब",
+  "Guri सुमित भाई को कॉल करो",
   "Call Rahul",
   "राहुल को कॉल करो",
   "राहुल को WhatsApp पर मैसेज भेजो कि मैं घर आ रहा हूं"
