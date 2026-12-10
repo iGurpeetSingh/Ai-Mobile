@@ -30,6 +30,8 @@ function connectionLabel(service) {
     case "invalid_key":
     case "invalid_token": return "Check credential";
     case "proxy_configuration": return "Configure trusted proxy";
+    case "tunnel_unavailable": return "Tunnel offline";
+    case "output_limit": return "Increase output limit";
     case "empty_response": return "No AI reply";
     case "timeout": return "Timed out";
     case "rate_limited": return "Rate limited";
