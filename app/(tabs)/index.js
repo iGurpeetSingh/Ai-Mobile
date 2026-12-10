@@ -47,14 +47,14 @@ export default function HomeScreen() {
           </View>
           <View style={styles.localBadge}>
             <View style={styles.dot} />
-            <Text style={styles.localText}>LOCAL MODE</Text>
+            <Text style={styles.localText}>AI + LOCAL</Text>
           </View>
         </View>
 
         <View style={styles.greeting}>
           <Text style={styles.eyebrow}>HELLO THERE</Text>
           <Text style={styles.heading}>What can I do{"\n"}<Text style={styles.headingAccent}>for you today?</Text></Text>
-          <Text style={styles.description}>Tap the orb and speak naturally. Your basic phone commands run without an LLM API.</Text>
+          <Text style={styles.description}>Tap the orb and speak naturally. Phone actions run locally; questions can use Mitra's private AI backend.</Text>
         </View>
 
         <AssistantOrb listening={isListening} working={isWorking} onPress={handleMic} />
@@ -88,7 +88,7 @@ export default function HomeScreen() {
           </Pressable>
         </View>
 
-        <SectionTitle title="Quick actions" action="API-free" />
+        <SectionTitle title="Quick actions" action="PHONE TOOLS" />
         <View style={styles.actionsGrid}>
           {quickActions.map((item) => (
             <View key={item.id} style={styles.actionWrap}>
@@ -101,7 +101,7 @@ export default function HomeScreen() {
           <Icon name="shield-check-outline" size={22} color={theme.colors.cyan} />
           <View style={styles.tipCopy}>
             <Text style={styles.tipTitle}>Your privacy comes first</Text>
-            <Text style={styles.tipText}>No LLM API is connected yet. Calls and messages always open the relevant app so you can confirm before sending.</Text>
+            <Text style={styles.tipText}>API credentials stay on the private backend. Calls and messages open the relevant phone app so you can confirm before sending. AI answers require an internet connection.</Text>
           </View>
         </LinearGradient>
       </ScrollView>

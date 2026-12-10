@@ -7,39 +7,63 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   android:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     env:
       NPM_CONFIG_LEGACY_PEER_DEPS: "true"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
           node-version: "22.13"
+
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm install --no-audit --no-fund --legacy-peer-deps
+
       - name: Align Expo SDK packages
         run: npx expo install --fix
+
       - name: Check Expo dependencies
         run: npx expo-doctor
-      - name: Test local command parser
+
+      - name: Test local commands and backend endpoints
         run: npm run test:commands
+
+      - name: Check serverless function syntax
+        run: node --check api/assistant.js && node --check api/health.js
+
       - name: Export Android JavaScript bundle
         run: npx expo export --platform android --output-dir dist
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+
+      # GitHub-hosted Ubuntu images already include the Android SDK.
+      # Avoid android-actions/setup-android's obsolete "tools" package request.
+      - name: Install Android SDK packages
+        run: |
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
       - name: Generate native Android project
         run: npx expo prebuild --platform android --non-interactive
+
       - name: Build release APK
         run: cd android && chmod +x gradlew && ./gradlew assembleRelease
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
