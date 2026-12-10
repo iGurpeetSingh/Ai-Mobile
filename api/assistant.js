@@ -3,8 +3,8 @@ const MAX_REQUESTS_PER_WINDOW = 8;
 const MAX_INPUT_LENGTH = 1200;
 const MAX_OUTPUT_TOKENS = 640;
 
-const requestBuckets = globalThis.__mitraAssistantRequestBuckets || new Map();
-globalThis.__mitraAssistantRequestBuckets = requestBuckets;
+const requestBuckets = globalThis.__guriAssistantRequestBuckets || new Map();
+globalThis.__guriAssistantRequestBuckets = requestBuckets;
 
 function sendJson(res, status, body) {
   res.status(status);
@@ -62,7 +62,7 @@ module.exports = async function assistantHandler(req, res) {
   if (isRateLimited(getClientKey(req))) {
     return sendJson(res, 429, {
       ok: false,
-      error: "Mitra AI अभी बहुत requests प्राप्त कर रहा है। थोड़ी देर बाद दोबारा कोशिश करें।"
+      error: "Guri अभी बहुत requests प्राप्त कर रहा है। थोड़ी देर बाद दोबारा कोशिश करें।"
     });
   }
 
@@ -79,7 +79,7 @@ module.exports = async function assistantHandler(req, res) {
       headers: {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
-        "X-OpenRouter-Title": "Mitra AI"
+        "X-OpenRouter-Title": "Guri"
       },
       body: JSON.stringify({
         model,
@@ -89,7 +89,7 @@ module.exports = async function assistantHandler(req, res) {
           {
             role: "system",
             content: [
-              "You are Mitra, a concise and careful personal voice assistant.",
+              "You are Guri, a concise and careful personal voice assistant.",
               "Reply in the same language as the user. Understand Hindi, Hinglish, and English.",
               "Keep spoken answers brief, natural, and easy to understand.",
               "You cannot execute phone actions, alarms, calls, messages, or smart-home actions from this chat endpoint.",
