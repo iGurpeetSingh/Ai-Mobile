@@ -29,6 +29,9 @@ function connectionLabel(service) {
     case "missing_configuration": return "Not configured";
     case "invalid_key":
     case "invalid_token": return "Check credential";
+    case "proxy_configuration": return "Configure trusted proxy";
+    case "empty_response": return "No AI reply";
+    case "timeout": return "Timed out";
     case "rate_limited": return "Rate limited";
     case "unreachable": return "Offline";
     case "http_error":
