@@ -73,7 +73,7 @@ export function parseCommand(input) {
   const text = clean(input);
   if (!text) return { type: "UNKNOWN", raw: input || "" };
 
-  if (/(timer|टाइमर|countdown|remind me|याद दिलाना)/i.test(text) || /\d+\\s*(?:seconds?|minutes?|hours?|सेकंड|मिनट|घंटे)/i.test(text)) {
+  if (/(timer|टाइमर|countdown)/i.test(text) || /\d+\s*(?:seconds?|secs?|minutes?|mins?|hours?|hrs?|सेकंड|मिनट|घंटे|घंटा)/i.test(text)) {
     const seconds = parseDurationSeconds(text);
     if (!seconds) return { type: "NEED_TIMER_DURATION", raw: input };
     return { type: "SET_TIMER", payload: { seconds, label: "Mitra AI timer" }, raw: input };
