@@ -1,3 +1,6 @@
+const requestBuckets = globalThis.__mitraHealthRequestBuckets || new Map();
+globalThis.__mitraHealthRequestBuckets = requestBuckets;
+
 function sendJson(res, status, body) {
   res.status(status);
   res.setHeader("Content-Type", "application/json; charset=utf-8");
@@ -6,6 +9,29 @@ function sendJson(res, status, body) {
   res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
   return res.json(body);
+}
+
+function getClientKey(req) {
+  const forwarded = req.headers?.["x-forwarded-for"];
+  const firstForwarded = Array.isArray(forwarded) ? forwarded[0] : String(forwarded || "").split(",")[0];
+  return String(firstForwarded || req.socket?.remoteAddress || "unknown").trim().slice(0, 100);
+}
+
+function isRateLimited(key, probe) {
+  const now = Date.now();
+  let bucket = requestBuckets.get(key);
+  if (!bucket || now - bucket.startedAt >= 60_000) {
+    bucket = { startedAt: now, count: 0, probes: 0 };
+    requestBuckets.set(key, bucket);
+  }
+  bucket.count += 1;
+  if (probe) bucket.probes += 1;
+  if (requestBuckets.size > 500) {
+    for (const [entryKey, entry] of requestBuckets) {
+      if (now - entry.startedAt >= 60_000) requestBuckets.delete(entryKey);
+    }
+  }
+  return bucket.count > 15 || bucket.probes > 4;
 }
 
 function validHomeAssistantUrl(value) {
@@ -87,10 +113,15 @@ module.exports = async function healthHandler(req, res) {
     return sendJson(res, 405, { ok: false, error: "Method not allowed." });
   }
 
+  const probeParam = req.query?.probe || new URL(req.url || "/", "https://mitra.invalid").searchParams.get("probe");
+  const shouldProbeOpenRouter = String(probeParam || "") === "1";
+  if (isRateLimited(getClientKey(req), shouldProbeOpenRouter)) {
+    return sendJson(res, 429, { ok: false, error: "Connection checks are being requested too often. Try again shortly." });
+  }
+
   const openRouterKey = process.env.OPENROUTER_API_KEY || "";
   const homeAssistantUrl = validHomeAssistantUrl(process.env.HOME_ASSISTANT_URL || "");
   const homeAssistantToken = process.env.HOME_ASSISTANT_TOKEN || "";
-  const shouldProbeOpenRouter = req.query?.probe === "1";
 
   const homeAssistantPromise = probeHomeAssistant(homeAssistantUrl, homeAssistantToken);
   const openRouterPromise = shouldProbeOpenRouter
