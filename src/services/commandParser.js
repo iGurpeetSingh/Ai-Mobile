@@ -16,9 +16,9 @@ const hindiNumbers = {
 
 const parseDurationSeconds = (text) => {
   const wordPattern = Object.keys(hindiNumbers).sort((a, b) => b.length - a.length).join("|");
-  const match = text.match(new RegExp("(\\d{1,3}|" + wordPattern + ")\\s*(seconds?|secs?|सेकंड|मिनट|minutes?|mins?|घंटे|घंटा|hours?|hrs?)"));
+  const match = text.match(new RegExp("(\d{1,3}|" + wordPattern + ")\\s*(seconds?|secs?|सेकंड|मिनट|minutes?|mins?|घंटे|घंटा|hours?|hrs?)"));
   if (!match) return null;
-  const amount = /^\\d+$/.test(match[1]) ? Number(match[1]) : hindiNumbers[match[1]];
+  const amount = /^\d+$/.test(match[1]) ? Number(match[1]) : hindiNumbers[match[1]];
   const unit = match[2];
   const multiplier = /मिनट|minutes?|mins?/i.test(unit) ? 60 : /घंटे|घंटा|hours?|hrs?/i.test(unit) ? 3600 : 1;
   const seconds = amount * multiplier;
@@ -73,7 +73,7 @@ export function parseCommand(input) {
   const text = clean(input);
   if (!text) return { type: "UNKNOWN", raw: input || "" };
 
-  if (/(timer|टाइमर|countdown|remind me|याद दिलाना)/i.test(text) || /\\d+\\s*(?:seconds?|minutes?|hours?|सेकंड|मिनट|घंटे)/i.test(text)) {
+  if (/(timer|टाइमर|countdown|remind me|याद दिलाना)/i.test(text) || /\d+\\s*(?:seconds?|minutes?|hours?|सेकंड|मिनट|घंटे)/i.test(text)) {
     const seconds = parseDurationSeconds(text);
     if (!seconds) return { type: "NEED_TIMER_DURATION", raw: input };
     return { type: "SET_TIMER", payload: { seconds, label: "Mitra AI timer" }, raw: input };
