@@ -1,9 +1,9 @@
-import { useSyncExternalStore } from "react";
-import { ScrollView, StyleSheet, Text, View, Pressable } from "react-native";
+import { useState, useSyncExternalStore } from "react";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View, Pressable } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Icon } from "../../src/components/Icon";
 import { theme } from "../../src/constants/theme";
-import { apiConfig } from "../../src/config/api";
+import { checkBackendConnections } from "../../src/services/remoteAssistant";
 import { getVoiceLanguage, setVoiceLanguage, subscribeVoiceLanguage } from "../../src/services/preferencesStore";
 
 function SettingRow({ icon, title, detail, value, color = theme.colors.primaryBright }) {
@@ -21,19 +21,56 @@ function SettingRow({ icon, title, detail, value, color = theme.colors.primaryBr
   );
 }
 
+function connectionLabel(service) {
+  if (!service) return "Not tested";
+  if (service.connected === true) return "Connected";
+  switch (service.status) {
+    case "missing_key":
+    case "missing_configuration": return "Not configured";
+    case "invalid_key":
+    case "invalid_token": return "Check credential";
+    case "rate_limited": return "Rate limited";
+    case "unreachable": return "Offline";
+    case "http_error":
+    case "provider_error": return "Service error";
+    default: return "Not connected";
+  }
+}
+
 export default function SettingsScreen() {
   const language = useSyncExternalStore(
     subscribeVoiceLanguage,
     getVoiceLanguage,
     getVoiceLanguage
   );
+  const [checking, setChecking] = useState(false);
+  const [connectionStatus, setConnectionStatus] = useState(null);
+
+  const testConnections = async () => {
+    setChecking(true);
+    try {
+      const result = await checkBackendConnections();
+      setConnectionStatus({
+        backend: { connected: true },
+        ...result.services
+      });
+    } catch {
+      setConnectionStatus({
+        backend: { connected: false, status: "unreachable" },
+        openRouter: { connected: false, status: "unreachable" },
+        homeAssistant: { connected: false, status: "unreachable" }
+      });
+    } finally {
+      setChecking(false);
+    }
+  };
 
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.eyebrow}>PREFERENCES</Text>
         <Text style={styles.heading}>Settings</Text>
-        <Text style={styles.description}>Configure Mitra's voice language and local permissions.</Text>
+        <Text style={styles.description}>Configure Mitra's voice language and connected services.</Text>
 
         <Text style={styles.section}>VOICE LANGUAGE</Text>
         <View style={styles.languageBox}>
@@ -48,29 +85,61 @@ export default function SettingsScreen() {
         </View>
         <Text style={styles.languageStatus}>Active voice language: {language === "hi-IN" ? "Hindi (India)" : "English (India)"}</Text>
 
-        <Text style={styles.section}>APP STATUS</Text>
+        <Text style={styles.section}>CLOUD CONNECTIONS</Text>
+        <View style={styles.panel}>
+          <SettingRow
+            icon="robot-happy-outline"
+            title="OpenRouter AI"
+            detail="Free-model chat through the private Vercel backend"
+            value={connectionLabel(connectionStatus?.openRouter)}
+            color={theme.colors.primaryBright}
+          />
+          <View style={styles.divider} />
+          <SettingRow
+            icon="home-variant"
+            title="Home Assistant"
+            detail="Secure server-side connection check"
+            value={connectionLabel(connectionStatus?.homeAssistant)}
+            color={theme.colors.cyan}
+          />
+          <View style={styles.divider} />
+          <SettingRow
+            icon="cloud-off-outline"
+            title="Mitra backend"
+            detail="Vercel serverless API"
+            value={connectionStatus?.backend?.connected === false ? "Offline" : connectionStatus?.backend?.connected ? "Online" : "Not tested"}
+            color={theme.colors.green}
+          />
+          <Pressable onPress={testConnections} disabled={checking} style={[styles.testButton, checking && styles.testButtonDisabled]}>
+            {checking
+              ? <ActivityIndicator color="#FFFFFF" size="small" />
+              : <Icon name="check" color="#FFFFFF" size={16} />}
+            <Text style={styles.testButtonText}>{checking ? "CHECKING CONNECTIONS..." : "TEST API CONNECTIONS"}</Text>
+          </Pressable>
+          <Text style={styles.testHint}>OpenRouter status performs a small free-model test request. Home Assistant is checked without exposing your token.</Text>
+        </View>
+
+        <Text style={styles.section}>PHONE FEATURES</Text>
         <View style={styles.panel}>
           <SettingRow icon="microphone" title="Microphone" detail="Permission requested when you tap the mic" value="On demand" color={theme.colors.cyan} />
           <View style={styles.divider} />
           <SettingRow icon="account-box-outline" title="Contacts" detail="Permission requested only for contact actions" value="On demand" color={theme.colors.green} />
           <View style={styles.divider} />
           <SettingRow icon="database-outline" title="Activity storage" detail="Stored locally on this device" value="Local" color={theme.colors.amber} />
-          <View style={styles.divider} />
-          <SettingRow icon="cloud-off-outline" title="LLM API" detail="Not connected in this development phase" value={apiConfig.llmEnabled ? "On" : "Off"} color={theme.colors.primaryBright} />
         </View>
 
         <Text style={styles.section}>ABOUT MITRA</Text>
         <View style={styles.aboutCard}>
           <View style={styles.aboutIcon}><Icon name="robot-happy-outline" color="#FFFFFF" size={28} /></View>
           <View style={{ flex: 1 }}>
-            <Text style={styles.aboutTitle}>Mitra AI · 0.1.0</Text>
-            <Text style={styles.aboutText}>API-free foundation. Voice commands are parsed locally and actions use Android intents.</Text>
+            <Text style={styles.aboutTitle}>Mitra AI · 0.2.0</Text>
+            <Text style={styles.aboutText}>Local phone commands with a private OpenRouter AI backend. Home Assistant connectivity can be checked here; smart-device control will be enabled after secure device pairing.</Text>
           </View>
         </View>
 
         <View style={styles.note}>
           <Icon name="information-outline" size={18} color={theme.colors.amber} />
-          <Text style={styles.noteText}>Voice input uses the Android speech-recognition service. Hindi/English availability and offline support depend on the speech service and language packs installed on your phone.</Text>
+          <Text style={styles.noteText}>AI replies need internet and may be rate-limited by the free model provider. Phone commands such as alarms, calls, and message drafts continue to use local Android actions.</Text>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -99,6 +168,10 @@ const styles = StyleSheet.create({
   rowDetail: { color: theme.colors.subtle, fontSize: 10, marginTop: 4 },
   value: { color: theme.colors.muted, fontSize: 10, fontWeight: "800" },
   divider: { height: 1, backgroundColor: theme.colors.border },
+  testButton: { marginTop: 14, minHeight: 46, flexDirection: "row", gap: 9, borderRadius: 14, backgroundColor: theme.colors.primary, alignItems: "center", justifyContent: "center" },
+  testButtonDisabled: { opacity: 0.65 },
+  testButtonText: { color: "#FFFFFF", fontSize: 10, fontWeight: "900", letterSpacing: 1 },
+  testHint: { color: theme.colors.subtle, fontSize: 9, lineHeight: 14, marginTop: 9, marginBottom: 13 },
   aboutCard: { flexDirection: "row", alignItems: "center", gap: 13, padding: 15, borderRadius: 18, backgroundColor: theme.colors.surface, borderWidth: 1, borderColor: theme.colors.border },
   aboutIcon: { width: 48, height: 48, borderRadius: 15, alignItems: "center", justifyContent: "center", backgroundColor: "#6578E8" },
   aboutTitle: { color: theme.colors.text, fontSize: 13, fontWeight: "900" },
