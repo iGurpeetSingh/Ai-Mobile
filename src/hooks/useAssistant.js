@@ -17,7 +17,7 @@ export function useAssistant() {
   const [isWakeModeActive, setIsWakeModeActive] = useState(false);
   const [isWakeWordAwake, setIsWakeWordAwake] = useState(false);
   const [transcript, setTranscript] = useState("");
-  const [reply, setReply] = useState("नमस्ते! मैं Mitra हूँ। बोलकर कोई command दो।");
+  const [reply, setReply] = useState("नमस्ते! मैं Guri हूँ। बोलकर कोई command दो।");
   const [lastIntent, setLastIntent] = useState("READY");
   const voiceLanguage = useSyncExternalStore(
     subscribeVoiceLanguage,
@@ -162,15 +162,15 @@ export function useAssistant() {
       awakeRef.current = false;
       setIsWakeModeActive(true);
       setIsWakeWordAwake(false);
-      setReply("Mitra चालू है। बोलो: Hey Mitra.");
+      setReply("Guri चालू है। बोलो: Hey Guri.");
       await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       await startWakeRecognition();
-      return { ok: true, message: "Mitra voice activation चालू है।" };
+      return { ok: true, message: "Guri voice activation चालू है।" };
     } catch (error) {
       stopWakeWordMode();
       return {
         ok: false,
-        message: error?.message || "Mitra का microphone listener शुरू नहीं हो पाया।"
+        message: error?.message || "Guri का microphone listener शुरू नहीं हो पाया।"
       };
     }
   }, [startWakeRecognition, stopWakeWordMode]);
@@ -208,7 +208,7 @@ export function useAssistant() {
           if (isCloseWakeCommand(wake.command)) {
             awakeRef.current = false;
             setIsWakeWordAwake(false);
-            setReply("ठीक है, Mitra orb बंद हो गया।");
+            setReply("ठीक है, Guri orb बंद हो गया।");
             speak("ठीक है।");
             return;
           }
@@ -235,7 +235,7 @@ export function useAssistant() {
         if (isCloseWakeCommand(spokenText)) {
           awakeRef.current = false;
           setIsWakeWordAwake(false);
-          setReply("ठीक है, Mitra orb बंद हो गया।");
+          setReply("ठीक है, Guri orb बंद हो गया।");
           speak("ठीक है।");
           return;
         }
