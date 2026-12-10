@@ -80,3 +80,14 @@ test("Hindi numeric timer duration is parsed", () => {
 test("timer without a duration asks for clarification", () => {
   assert.equal(parseCommand("timer लगाओ").type, "NEED_TIMER_DURATION");
 });
+
+test("duration phrase without the word timer is parsed", () => {
+  const result = parseCommand("30 minutes");
+  assert.equal(result.type, "SET_TIMER");
+  assert.equal(result.payload.seconds, 1800);
+});
+
+test("reminder requests are not misclassified as countdown timers", () => {
+  assert.equal(parseCommand("Remind me tomorrow to call Rahul").type, "UNKNOWN");
+  assert.equal(parseCommand("कल मुझे दवाई याद दिलाना").type, "UNKNOWN");
+});
