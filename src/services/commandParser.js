@@ -76,7 +76,7 @@ export function parseCommand(input) {
   if (/(timer|टाइमर|countdown)/i.test(text) || /\d+\s*(?:seconds?|secs?|minutes?|mins?|hours?|hrs?|सेकंड|मिनट|घंटे|घंटा)/i.test(text)) {
     const seconds = parseDurationSeconds(text);
     if (!seconds) return { type: "NEED_TIMER_DURATION", raw: input };
-    return { type: "SET_TIMER", payload: { seconds, label: "Mitra AI timer" }, raw: input };
+    return { type: "SET_TIMER", payload: { seconds, label: "Guri timer" }, raw: input };
   }
 
   if (/(alarm|अलार्म|wake me|उठा दो|उठा देना|उठाना|जगा दो|जगा देना|जगाना|उठा लेना)/i.test(text)) {
@@ -86,7 +86,7 @@ export function parseCommand(input) {
       type: "SET_ALARM",
       payload: {
         ...time,
-        label: "Mitra AI alarm",
+        label: "Guri alarm",
         dayHint: /(kal|कल|tomorrow)/i.test(text) ? "tomorrow" : "next"
       },
       raw: input
@@ -115,7 +115,7 @@ export function parseCommand(input) {
     return { type: "SEND_SMS", payload: { contactName: match[1].trim(), body: match[2].trim() }, raw: input };
   }
 
-  const callHindi = text.match(/^(.+?)\s+को\s+(?:कॉल|फोन)\s*(?:करो|लगाओ|मिलाओ)?$/i);
+  const callHindi = text.match(/^(.+?)\s+को\s+(?:कॉल|फोन)\s*(?:करो|करना|कर दो|लगाओ|मिलाओ)?$/i);
   const callEnglish = extractContactEnglish(text, "call|phone|dial");
   if (callHindi || callEnglish) {
     return { type: "CALL_CONTACT", payload: { contactName: (callHindi ? callHindi[1] : callEnglish).trim() }, raw: input };
@@ -128,7 +128,7 @@ export function parseCommand(input) {
     { patterns: ["maps", "google maps", "मैप"], packageName: "com.google.android.apps.maps", appName: "Google Maps" },
     { patterns: ["gmail", "जीमेल"], packageName: "com.google.android.gm", appName: "Gmail" }
   ];
-  const app = appMap.find((item) => item.patterns.some((name) => text.includes(name)) && /(open|launch|खोल|चलाओ)/i.test(text));
+  const app = appMap.find((item) => item.patterns.some((name) => text.includes(name)) && /(open|launch|खोल|चलाओ|ओपन)/i.test(text));
   if (app) return { type: "OPEN_APP", payload: app, raw: input };
 
   if (/(help|मदद|क्या कर सकते)/i.test(text)) return { type: "HELP", payload: {}, raw: input };
@@ -141,7 +141,7 @@ export const supportedCommandExamples = [
   "Set a timer for 30 seconds",
   "Wi-Fi settings खोलो",
   "Bluetooth settings खोलो",
-  "YouTube खोलो",
+  "YouTube खोलो",\n  "ओपन यूट्यूब",\n  "Guri सुमित भाई को कॉल करो",
   "Call Rahul",
   "राहुल को कॉल करो",
   "राहुल को WhatsApp पर मैसेज भेजो कि मैं घर आ रहा हूं"
