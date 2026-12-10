@@ -1,7 +1,7 @@
 const WINDOW_MS = 60_000;
 const MAX_REQUESTS_PER_WINDOW = 8;
 const MAX_INPUT_LENGTH = 1200;
-const MAX_OUTPUT_TOKENS = 220;
+const MAX_OUTPUT_TOKENS = 640;
 
 const requestBuckets = globalThis.__mitraAssistantRequestBuckets || new Map();
 globalThis.__mitraAssistantRequestBuckets = requestBuckets;
