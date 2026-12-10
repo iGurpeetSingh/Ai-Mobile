@@ -50,3 +50,33 @@ test("supported app launch command is parsed", () => {
 test("unknown commands fail safely", () => {
   assert.equal(parseCommand("मौसम बताओ").type, "UNKNOWN");
 });
+
+
+test("Hindi digit alarm time is parsed", () => {
+  const result = parseCommand("सुबह ७ बजे अलार्म लगाओ");
+  assert.equal(result.type, "SET_ALARM");
+  assert.equal(result.payload.hour, 7);
+  assert.equal(result.payload.minute, 0);
+});
+
+test("English timer duration is parsed", () => {
+  const result = parseCommand("Set a timer for 30 seconds");
+  assert.equal(result.type, "SET_TIMER");
+  assert.equal(result.payload.seconds, 30);
+});
+
+test("Hindi timer duration is parsed", () => {
+  const result = parseCommand("दस मिनट का timer लगाओ");
+  assert.equal(result.type, "SET_TIMER");
+  assert.equal(result.payload.seconds, 600);
+});
+
+test("Hindi numeric timer duration is parsed", () => {
+  const result = parseCommand("१० मिनट का टाइमर लगाओ");
+  assert.equal(result.type, "SET_TIMER");
+  assert.equal(result.payload.seconds, 600);
+});
+
+test("timer without a duration asks for clarification", () => {
+  assert.equal(parseCommand("timer लगाओ").type, "NEED_TIMER_DURATION");
+});
