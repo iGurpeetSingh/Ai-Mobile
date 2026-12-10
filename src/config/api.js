@@ -1,12 +1,11 @@
 /**
- * API integration is deliberately disabled in this milestone.
- * Do not paste API keys into source files or commit them to GitHub.
- * The later OpenRouter integration will read secrets from secure local
- * configuration and will allow only an explicitly selected free model.
+ * Public API routing only. Provider credentials live in Vercel server-side
+ * environment variables and are never bundled into the Android application.
  */
 export const apiConfig = {
-  llmEnabled: false,
-  provider: null,
-  model: null,
-  baseUrl: null
+  backendUrl: "https://ai-mobile-puce.vercel.app/api",
+  llmEnabled: true,
+  homeAssistantEnabled: true,
+  provider: "OpenRouter",
+  model: "openrouter/free"
 };
