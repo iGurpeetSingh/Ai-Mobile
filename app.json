@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "Mitra AI",
+    "name": "Guri",
     "slug": "mitra-ai",
-    "version": "0.2.0",
+    "version": "0.4.0",
     "orientation": "portrait",
     "scheme": "mitraai",
     "userInterfaceStyle": "dark",
@@ -12,14 +12,14 @@
       [
         "expo-speech-recognition",
         {
-          "microphonePermission": "Mitra AI needs microphone access to hear your voice commands.",
-          "speechRecognitionPermission": "Mitra AI uses speech recognition to understand your commands."
+          "microphonePermission": "Guri needs microphone access to hear your voice commands.",
+          "speechRecognitionPermission": "Guri uses speech recognition to understand your commands."
         }
       ],
       [
         "expo-contacts",
         {
-          "contactsPermission": "Mitra AI accesses contacts only when you ask it to call or message someone."
+          "contactsPermission": "Guri accesses contacts only when you ask it to call or message someone."
         }
       ]
     ],

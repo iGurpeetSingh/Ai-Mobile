@@ -8,6 +8,14 @@ export const quickActions = [
     command: "कल सुबह 7 बजे अलार्म लगाओ"
   },
   {
+    id: "timer",
+    title: "Set timer",
+    subtitle: "10 minutes",
+    icon: "timer",
+    color: "#45D6A4",
+    command: "10 मिनट का timer लगाओ"
+  },
+  {
     id: "wifi",
     title: "Wi-Fi settings",
     subtitle: "Open controls",
@@ -35,6 +43,7 @@ export const quickActions = [
 
 export const toolCatalog = [
   { id: "alarm", title: "Alarm", detail: "Create an alarm in Android Clock", icon: "alarm", color: "#8EA5FF", status: "Ready" },
+  { id: "timer", title: "Timer", detail: "Start a countdown in Android Clock", icon: "timer", color: "#45D6A4", status: "Ready" },
   { id: "call", title: "Phone call", detail: "Find a contact and open the dialer", icon: "phone", color: "#45D6A4", status: "Ready" },
   { id: "sms", title: "SMS message", detail: "Prepare a message in the SMS app", icon: "message-text", color: "#FFBF69", status: "Ready" },
   { id: "whatsapp", title: "WhatsApp", detail: "Open a contact chat or prepared link", icon: "whatsapp", color: "#45D6A4", status: "Ready" },
