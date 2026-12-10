@@ -1,6 +1,6 @@
 # Mitra AI — Personal Android Voice Assistant
 
-Mitra AI is a Hindi/English Android voice assistant built with React Native and Expo. Version 0.3.0 connects local phone commands to a private Vercel backend for OpenRouter AI replies and Home Assistant connection diagnostics.
+Mitra AI is a Hindi/English Android voice assistant built with React Native and Expo. Version 0.3.1 connects local phone commands to a private Vercel backend for OpenRouter AI replies and Home Assistant connection diagnostics.
 
 ## Current build
 
@@ -20,7 +20,7 @@ Mitra AI is a Hindi/English Android voice assistant built with React Native and 
 - Hands-free **in-app** wake phrase mode on Android 13+: say “Hey Mitra” / “Mitra” followed by a command, or say the wake phrase and then the command
 - Blue fluid animated voice orb based on the supplied six-blob loader concept; it appears while Mitra is awake and hides again after the command
 - A single Start Mitra / Stop Mitra control checks the microphone permission, starts/stops the in-app listener, and reports AI/Home Assistant connection status
-- Local command understanding for alarms, contact calls, SMS drafts, WhatsApp links, Wi-Fi/Bluetooth settings, help, and a small app-launch allowlist
+- Local command understanding for alarms, countdown timers (Hindi/English durations and Devanagari digits), contact calls, SMS drafts, WhatsApp links, Wi-Fi/Bluetooth settings, help, and a small app-launch allowlist
 - Local commands run first; unknown questions fall back to OpenRouter
 - AI responses are spoken using Android text-to-speech
 - Settings includes a **Test API Connections** action for OpenRouter, Home Assistant, and the Mitra Vercel backend
@@ -64,6 +64,7 @@ For a temporary Cloudflare Quick Tunnel, keep the Windows tunnel process and Hom
 - Calls and messages are not silently sent. The relevant phone app opens so the user can review and confirm.
 - Android restricts third-party apps from silently enabling/disabling Wi-Fi on modern versions. Mitra opens system settings instead.
 - Android's `ACTION_SET_ALARM` intent accepts a time-of-day and can request the Clock app to create an alarm. Confirm the resulting alarm in the Clock app.
+- Timer commands use Android's `ACTION_SET_TIMER` intent; confirm that the Clock app accepted the countdown.
 - OpenRouter free models have provider-side rate limits and availability can vary. If remote AI is unavailable, local phone commands continue to work.
 
 ## Run on Android
