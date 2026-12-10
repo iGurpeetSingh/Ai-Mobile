@@ -16,7 +16,7 @@ const hindiNumbers = {
 
 const parseDurationSeconds = (text) => {
   const wordPattern = Object.keys(hindiNumbers).sort((a, b) => b.length - a.length).join("|");
-  const match = text.match(new RegExp("(\d{1,3}|" + wordPattern + ")\\s*(seconds?|secs?|सेकंड|मिनट|minutes?|mins?|घंटे|घंटा|hours?|hrs?)"));
+  const match = text.match(new RegExp("(\\d{1,3}|" + wordPattern + ")\\s*(seconds?|secs?|सेकंड|मिनट|minutes?|mins?|घंटे|घंटा|hours?|hrs?)"));
   if (!match) return null;
   const amount = /^\d+$/.test(match[1]) ? Number(match[1]) : hindiNumbers[match[1]];
   const unit = match[2];
