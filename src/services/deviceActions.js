@@ -33,13 +33,14 @@ async function findPhoneForContact(contactName) {
     fields: [Contacts.Fields.PhoneNumbers],
     pageSize: 1000
   });
-  const query = String(contactName || "").toLocaleLowerCase().replace(/\\b(bhai|brother|जी|जीजी|भाई|भैया)\\b/gi, "").replace(/\\s+/g, " ").trim();
+  const query = String(contactName || "").toLocaleLowerCase().replace(/\b(bhai|brother|जी|जीजी|भाई|भैया)\b/gi, "").replace(/\s+/g, " ").trim();
   const matches = (response.data || []).filter((contact) => {
     const fullName = [contact.name, contact.firstName, contact.middleName, contact.lastName]
       .filter(Boolean)
       .join(" ")
       .toLocaleLowerCase();
-    const normalizedName = fullName.replace(/\\b(bhai|brother|जी|जीजी|भाई|भैया)\\b/gi, "").replace(/\\s+/g, " ").trim();\n    return normalizedName.includes(query) || query.split(" ").filter(Boolean).every((part) => normalizedName.includes(part));
+    const normalizedName = fullName.replace(/\b(bhai|brother|जी|जीजी|भाई|भैया)\b/gi, "").replace(/\s+/g, " ").trim();
+    return normalizedName.includes(query) || query.split(" ").filter(Boolean).every((part) => normalizedName.includes(part));
   });
 
   const contactsWithPhone = matches.filter((contact) =>
