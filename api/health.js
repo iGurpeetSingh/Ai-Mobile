@@ -61,20 +61,33 @@ async function probeOpenRouter(apiKey) {
       },
       body: JSON.stringify({
         model: process.env.OPENROUTER_MODEL || "openrouter/free",
-        max_tokens: 8,
+        max_tokens: 16,
         temperature: 0,
-        messages: [{ role: "user", content: "Reply with exactly: OK" }]
+        messages: [{ role: "user", content: "Reply with exactly one word: OK" }]
       }),
       signal: controller.signal
     });
     const body = await response.json().catch(() => ({}));
+    const content = body?.choices?.[0]?.message?.content;
+    const hasAnswer = typeof content === "string" ? content.trim().length > 0 : Array.isArray(content) && content.some(part => String(part?.text || "").trim());
+    let status = "connected";
+    if (response.status === 401 || response.status === 403) status = "invalid_key";
+    else if (response.status === 429) status = "rate_limited";
+    else if (!response.ok || body?.error || body?.choices?.[0]?.error) status = "provider_error";
+    else if (!hasAnswer) status = "empty_response";
+
     return {
       configured: true,
-      connected: response.ok && Boolean(body?.choices?.[0]?.message?.content),
-      status: response.ok ? "connected" : response.status === 401 ? "invalid_key" : response.status === 429 ? "rate_limited" : "provider_error"
+      connected: response.ok && !body?.error && !body?.choices?.[0]?.error && hasAnswer,
+      status,
+      httpStatus: response.status
     };
-  } catch {
-    return { configured: true, connected: false, status: "unreachable" };
+  } catch (error) {
+    return {
+      configured: true,
+      connected: false,
+      status: error?.name === "AbortError" ? "timeout" : "unreachable"
+    };
   } finally {
     clearTimeout(timeout);
   }
@@ -94,13 +107,25 @@ async function probeHomeAssistant(baseUrl, token) {
       signal: controller.signal,
       redirect: "follow"
     });
+    const status = response.ok
+      ? "connected"
+      : response.status === 401 || response.status === 403
+        ? "invalid_token"
+        : response.status === 400
+          ? "proxy_configuration"
+          : "http_error";
     return {
       configured: true,
       connected: response.ok,
-      status: response.ok ? "connected" : response.status === 401 || response.status === 403 ? "invalid_token" : "http_error"
+      status,
+      httpStatus: response.status
     };
-  } catch {
-    return { configured: true, connected: false, status: "unreachable" };
+  } catch (error) {
+    return {
+      configured: true,
+      connected: false,
+      status: error?.name === "AbortError" ? "timeout" : "unreachable"
+    };
   } finally {
     clearTimeout(timeout);
   }
