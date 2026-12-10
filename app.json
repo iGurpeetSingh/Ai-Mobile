@@ -1,42 +1,27 @@
 {
   "expo": {
-    "name": "Mitra AI",
-    "slug": "mitra-ai",
-    "version": "0.3.1",
+    "name": "Guri",
+    "slug": "guri-assistant",
+    "version": "0.4.0",
     "orientation": "portrait",
-    "scheme": "mitraai",
+    "scheme": "guri",
     "userInterfaceStyle": "dark",
     "plugins": [
       "expo-router",
       "expo-dev-client",
-      [
-        "expo-speech-recognition",
-        {
-          "microphonePermission": "Mitra AI needs microphone access to hear your voice commands.",
-          "speechRecognitionPermission": "Mitra AI uses speech recognition to understand your commands."
-        }
-      ],
-      [
-        "expo-contacts",
-        {
-          "contactsPermission": "Mitra AI accesses contacts only when you ask it to call or message someone."
-        }
-      ]
+      ["expo-speech-recognition", {
+        "microphonePermission": "Guri needs microphone access to hear your voice commands.",
+        "speechRecognitionPermission": "Guri uses speech recognition to understand your commands."
+      }],
+      ["expo-contacts", {
+        "contactsPermission": "Guri accesses contacts only when you ask it to call or message someone."
+      }]
     ],
     "android": {
-      "package": "com.igurpeetsingh.mitraai",
-      "permissions": [
-        "RECORD_AUDIO",
-        "READ_CONTACTS",
-        "VIBRATE",
-        "com.android.alarm.permission.SET_ALARM"
-      ],
-      "adaptiveIcon": {
-        "backgroundColor": "#080D1B"
-      }
+      "package": "com.igurpeetsingh.guri",
+      "permissions": ["RECORD_AUDIO", "READ_CONTACTS", "VIBRATE", "com.android.alarm.permission.SET_ALARM"],
+      "adaptiveIcon": { "backgroundColor": "#080D1B" }
     },
-    "experiments": {
-      "typedRoutes": false
-    }
+    "experiments": { "typedRoutes": false }
   }
 }
