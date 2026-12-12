@@ -1,6 +1,7 @@
 import { Linking, Platform } from "react-native";
 import * as Contacts from "expo-contacts/legacy";
 import * as IntentLauncher from "expo-intent-launcher";
+import { scoreContactName } from "./contactMatcher";
 
 const APP_LABELS = {
   "com.google.android.youtube": "YouTube",
@@ -22,39 +23,57 @@ function normalizePhone(value) {
 
 async function findPhoneForContact(contactName) {
   const directNumber = normalizePhone(contactName);
-  if (directNumber.length >= 7) return directNumber;
+  if (directNumber.replace(/\\D/g, "").length >= 7) return directNumber;
 
-  const permission = await Contacts.requestPermissionsAsync();
+  let permission = await Contacts.getPermissionsAsync();
+  if (!permission.granted) permission = await Contacts.requestPermissionsAsync();
   if (!permission.granted) {
-    throw new Error("Contact खोजने के लिए Contacts permission जरूरी है।");
+    throw new Error("Guri को Contacts पढ़ने की अनुमति नहीं मिली। Android Settings > Apps > Guri > Permissions में Contacts Allow करो।");
   }
 
-  const response = await Contacts.getContactsAsync({
-    fields: [Contacts.Fields.PhoneNumbers],
-    pageSize: 1000
-  });
-  const query = String(contactName || "").toLocaleLowerCase().replace(/\b(bhai|brother|जी|जीजी|भाई|भैया)\b/gi, "").replace(/\s+/g, " ").trim();
-  const matches = (response.data || []).filter((contact) => {
-    const fullName = [contact.name, contact.firstName, contact.middleName, contact.lastName]
-      .filter(Boolean)
-      .join(" ")
-      .toLocaleLowerCase();
-    const normalizedName = fullName.replace(/\b(bhai|brother|जी|जीजी|भाई|भैया)\b/gi, "").replace(/\s+/g, " ").trim();
-    return normalizedName.includes(query) || query.split(" ").filter(Boolean).every((part) => normalizedName.includes(part));
-  });
-
-  const contactsWithPhone = matches.filter((contact) =>
-    Array.isArray(contact.phoneNumbers) && contact.phoneNumbers.some((phone) => phone.number)
-  );
-
-  if (contactsWithPhone.length === 0) {
-    throw new Error('"' + contactName + '" नाम का नंबर Contacts में नहीं मिला।');
-  }
-  if (contactsWithPhone.length > 1) {
-    throw new Error('"' + contactName + '" नाम के कई Contacts मिले। पूरा नाम बोलो।');
+  const pageSize = 500;
+  const allContacts = [];
+  for (let pageOffset = 0; pageOffset < 10000; pageOffset += pageSize) {
+    const response = await Contacts.getContactsAsync({
+      fields: [Contacts.Fields.Name, Contacts.Fields.PhoneNumbers],
+      pageSize,
+      pageOffset
+    });
+    const page = response.data || [];
+    allContacts.push(...page);
+    if (page.length < pageSize) break;
   }
 
-  return normalizePhone(contactsWithPhone[0].phoneNumbers[0].number);
+  const ranked = allContacts
+    .map((contact) => {
+      const displayName = contact.name || [
+        contact.firstName, contact.middleName, contact.lastName
+      ].filter(Boolean).join(" ");
+      const score = scoreContactName(contactName, displayName);
+      const phones = (contact.phoneNumbers || [])
+        .filter((item) => item.number)
+        .sort((a, b) => Number(Boolean(b.isPrimary)) - Number(Boolean(a.isPrimary)));
+      return { contact, displayName, score, phones };
+    })
+    .filter((item) => item.score > 0 && item.phones.length > 0)
+    .sort((a, b) => b.score - a.score);
+
+  if (ranked.length === 0) {
+    throw new Error('"' + contactName + '" से मिलता हुआ नंबर फोन Contacts में नहीं मिला। Contacts permission और सेव किया हुआ नाम जाँचो।');
+  }
+
+  const bestScore = ranked[0].score;
+  const bestMatches = ranked.filter((item) => item.score === bestScore);
+  if (bestMatches.length > 1) {
+    const names = bestMatches.slice(0, 3).map((item) => item.displayName).join(", ");
+    throw new Error('"' + contactName + '" से कई Contacts match हुए: ' + names + '। पूरा नाम बोलो।');
+  }
+
+  const selectedPhone = normalizePhone(ranked[0].phones[0].number);
+  if (selectedPhone.replace(/\\D/g, "").length < 7) {
+    throw new Error(ranked[0].displayName + " का सेव किया हुआ नंबर सही नहीं है।");
+  }
+  return selectedPhone;
 }
 
 export async function setTimer({ seconds, label = "Guri timer" }) {
