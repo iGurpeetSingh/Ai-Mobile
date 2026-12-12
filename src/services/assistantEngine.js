@@ -23,6 +23,14 @@ export async function runAssistantCommand(text) {
     }
   }
 
+  if (intent.type === "NEED_TIMER_DURATION") {
+    return {
+      ok: false,
+      intent: intent.type,
+      message: "कितने समय का timer लगाना है? उदाहरण: 10 मिनट का timer लगाओ।"
+    };
+  }
+
   if (intent.type === "NEED_TIME") {
     return {
       ok: false,

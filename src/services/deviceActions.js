@@ -1,6 +1,7 @@
 import { Linking, Platform } from "react-native";
 import * as Contacts from "expo-contacts/legacy";
 import * as IntentLauncher from "expo-intent-launcher";
+import { scoreContactName } from "./contactMatcher";
 
 const APP_LABELS = {
   "com.google.android.youtube": "YouTube",
@@ -22,41 +23,75 @@ function normalizePhone(value) {
 
 async function findPhoneForContact(contactName) {
   const directNumber = normalizePhone(contactName);
-  if (directNumber.length >= 7) return directNumber;
+  if (directNumber.replace(/\D/g, "").length >= 7) return directNumber;
 
-  const permission = await Contacts.requestPermissionsAsync();
+  let permission = await Contacts.getPermissionsAsync();
+  if (!permission.granted) permission = await Contacts.requestPermissionsAsync();
   if (!permission.granted) {
-    throw new Error("Contact खोजने के लिए Contacts permission जरूरी है।");
+    throw new Error("Guri को Contacts पढ़ने की अनुमति नहीं मिली। Android Settings > Apps > Guri > Permissions में Contacts Allow करो।");
   }
 
-  const response = await Contacts.getContactsAsync({
-    fields: [Contacts.Fields.PhoneNumbers],
-    pageSize: 1000
-  });
-  const query = String(contactName || "").toLocaleLowerCase().trim();
-  const matches = (response.data || []).filter((contact) => {
-    const fullName = [contact.name, contact.firstName, contact.middleName, contact.lastName]
-      .filter(Boolean)
-      .join(" ")
-      .toLocaleLowerCase();
-    return fullName.includes(query);
-  });
-
-  const contactsWithPhone = matches.filter((contact) =>
-    Array.isArray(contact.phoneNumbers) && contact.phoneNumbers.some((phone) => phone.number)
-  );
-
-  if (contactsWithPhone.length === 0) {
-    throw new Error('"' + contactName + '" नाम का नंबर Contacts में नहीं मिला।');
-  }
-  if (contactsWithPhone.length > 1) {
-    throw new Error('"' + contactName + '" नाम के कई Contacts मिले। पूरा नाम बोलो।');
+  const pageSize = 500;
+  const allContacts = [];
+  for (let pageOffset = 0; pageOffset < 10000; pageOffset += pageSize) {
+    const response = await Contacts.getContactsAsync({
+      fields: [Contacts.Fields.Name, Contacts.Fields.PhoneNumbers],
+      pageSize,
+      pageOffset
+    });
+    const page = response.data || [];
+    allContacts.push(...page);
+    if (page.length < pageSize) break;
   }
 
-  return normalizePhone(contactsWithPhone[0].phoneNumbers[0].number);
+  const ranked = allContacts
+    .map((contact) => {
+      const displayName = contact.name || [
+        contact.firstName, contact.middleName, contact.lastName
+      ].filter(Boolean).join(" ");
+      const score = scoreContactName(contactName, displayName);
+      const phones = (contact.phoneNumbers || [])
+        .filter((item) => item.number)
+        .sort((a, b) => Number(Boolean(b.isPrimary)) - Number(Boolean(a.isPrimary)));
+      return { contact, displayName, score, phones };
+    })
+    .filter((item) => item.score > 0 && item.phones.length > 0)
+    .sort((a, b) => b.score - a.score);
+
+  if (ranked.length === 0) {
+    throw new Error('"' + contactName + '" से मिलता हुआ नंबर फोन Contacts में नहीं मिला। Contacts permission और सेव किया हुआ नाम जाँचो।');
+  }
+
+  const bestScore = ranked[0].score;
+  const bestMatches = ranked.filter((item) => item.score === bestScore);
+  if (bestMatches.length > 1) {
+    const names = bestMatches.slice(0, 3).map((item) => item.displayName).join(", ");
+    throw new Error('"' + contactName + '" से कई Contacts match हुए: ' + names + '। पूरा नाम बोलो।');
+  }
+
+  const selectedPhone = normalizePhone(ranked[0].phones[0].number);
+  if (selectedPhone.replace(/\D/g, "").length < 7) {
+    throw new Error(ranked[0].displayName + " का सेव किया हुआ नंबर सही नहीं है।");
+  }
+  return selectedPhone;
 }
 
-export async function setAlarm({ hour, minute, label = "Mitra AI alarm" }) {
+export async function setTimer({ seconds, label = "Guri timer" }) {
+  requireAndroid();
+  if (!Number.isInteger(seconds) || seconds < 1 || seconds > 86400) {
+    throw new Error("Timer की अवधि 1 सेकंड से 24 घंटे के बीच होनी चाहिए।");
+  }
+  await IntentLauncher.startActivityAsync("android.intent.action.SET_TIMER", {
+    extra: {
+      "android.intent.extra.alarm.LENGTH": seconds,
+      "android.intent.extra.alarm.MESSAGE": label,
+      "android.intent.extra.alarm.SKIP_UI": true
+    }
+  });
+  return { message: Math.round(seconds / 60) + " मिनट का timer Android Clock को भेज दिया है। Clock app में timer confirm कर लो।" };
+}
+
+export async function setAlarm({ hour, minute, label = "Guri alarm" }) {
   requireAndroid();
   if (!Number.isInteger(hour) || hour < 0 || hour > 23 || !Number.isInteger(minute) || minute < 0 || minute > 59) {
     throw new Error("अलार्म का समय सही नहीं है।");
@@ -127,6 +162,10 @@ export async function executeDeviceAction(intent) {
   switch (intent.type) {
     case "SET_ALARM":
       return setAlarm(payload);
+    case "SET_TIMER":
+      return setTimer(payload);
+    case "NEED_TIMER_DURATION":
+      throw new Error("कितने समय का timer लगाना है? उदाहरण: 10 मिनट का timer लगाओ।");
     case "CALL_CONTACT":
       return openDialer(payload.contactName);
     case "SEND_SMS":
@@ -140,7 +179,7 @@ export async function executeDeviceAction(intent) {
     case "OPEN_APP":
       return openInstalledApp(payload.packageName);
     case "HELP":
-      return { message: "मैं अभी alarm, contact call, SMS draft, WhatsApp chat, Wi-Fi/Bluetooth settings और YouTube/Chrome/Gmail/Maps खोल सकता हूँ।" };
+      return { message: "मैं alarm, timer, contact call, SMS draft, WhatsApp chat, Wi-Fi/Bluetooth settings और YouTube/Chrome/Gmail/Maps खोल सकता हूँ।" };
     default:
       throw new Error("यह command अभी local tools में उपलब्ध नहीं है।");
   }
