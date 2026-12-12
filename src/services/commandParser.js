@@ -1,6 +1,7 @@
 const clean = (value) =>
   String(value || "")
     .toLocaleLowerCase()
+    .replace(/^(?:hey|hello|hi)?\\s*(?:guri|गुरी|गुरि)[, ]*/i, "")
     .replace(/[०-९]/g, (digit) => String("०१२३४५६७८९".indexOf(digit)))
     .replace(/[.,!?।]/g, " ")
     .replace(/\s+/g, " ")
