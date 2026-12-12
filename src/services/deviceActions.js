@@ -23,7 +23,7 @@ function normalizePhone(value) {
 
 async function findPhoneForContact(contactName) {
   const directNumber = normalizePhone(contactName);
-  if (directNumber.replace(/\\D/g, "").length >= 7) return directNumber;
+  if (directNumber.replace(/\D/g, "").length >= 7) return directNumber;
 
   let permission = await Contacts.getPermissionsAsync();
   if (!permission.granted) permission = await Contacts.requestPermissionsAsync();
@@ -70,7 +70,7 @@ async function findPhoneForContact(contactName) {
   }
 
   const selectedPhone = normalizePhone(ranked[0].phones[0].number);
-  if (selectedPhone.replace(/\\D/g, "").length < 7) {
+  if (selectedPhone.replace(/\D/g, "").length < 7) {
     throw new Error(ranked[0].displayName + " का सेव किया हुआ नंबर सही नहीं है।");
   }
   return selectedPhone;
