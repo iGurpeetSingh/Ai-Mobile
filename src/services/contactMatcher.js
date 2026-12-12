@@ -1,5 +1,5 @@
 const HONORIFICS = new Set([
-  "bhai", "bro", "brother", "bhaiya", "bhैया", "भाई", "भैया", "जी", "जीजी",
+  "bhai", "bro", "brother", "bhaiya", "भाई", "भैया", "जी", "जीजी",
   "sir", "madam", "mr", "mrs", "श्री", "श्रीमती"
 ]);
 
@@ -45,7 +45,7 @@ export function normalizeContactName(value) {
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[\p{Extended_Pictographic}\p{Emoji_Presentation}]/gu, " ")
-    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .replace(/[^\p{L}\p{M}\p{N}\s]/gu, " ")
     .toLocaleLowerCase()
     .replace(/\s+/g, " ")
     .trim();
