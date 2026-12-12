@@ -43,16 +43,16 @@ function transliterateDevanagari(value) {
 export function normalizeContactName(value) {
   const cleaned = String(value || "")
     .normalize("NFKD")
-    .replace(/[\\u0300-\\u036f]/g, "")
-    .replace(/[\\p{Extended_Pictographic}\\p{Emoji_Presentation}]/gu, " ")
-    .replace(/[^\\p{L}\\p{N}\\s]/gu, " ")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[\p{Extended_Pictographic}\p{Emoji_Presentation}]/gu, " ")
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
     .toLocaleLowerCase()
-    .replace(/\\s+/g, " ")
+    .replace(/\s+/g, " ")
     .trim();
   const withoutHonorifics = cleaned.split(" ").filter((part) => part && !HONORIFICS.has(part)).join(" ");
   return transliterateDevanagari(withoutHonorifics)
-    .replace(/[^a-z0-9\\s]/g, " ")
-    .replace(/\\s+/g, " ")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
     .trim();
 }
 
