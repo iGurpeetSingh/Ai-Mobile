@@ -9,7 +9,7 @@ The goal is to keep Mitra useful at low or zero API cost where possible. Provide
 | Speech-to-text | Android speech service via `expo-speech-recognition` | No Mitra key |
 | Text-to-speech | Android TTS via `expo-speech` | No Mitra key |
 | Alarm | Android Clock intent | No |
-| Call | Contacts provider + dialer intent | No |
+| Call | Contacts provider + ACTION_CALL with dialer fallback | No |
 | SMS draft | SMS composer deep link | No |
 | WhatsApp draft | `wa.me` deep link | No |
 | Open supported apps | Android intent | No |

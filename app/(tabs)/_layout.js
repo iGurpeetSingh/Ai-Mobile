@@ -1,3 +1,4 @@
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Tabs } from "expo-router";
 import { Icon } from "../../src/components/Icon";
 import { theme } from "../../src/constants/theme";
@@ -10,6 +11,7 @@ const icons = {
 };
 
 export default function TabLayout() {
+  const bottom = Math.max(9, useSafeAreaInsets().bottom);
   return (
     <Tabs
       screenOptions={({ route }) => ({
@@ -18,9 +20,9 @@ export default function TabLayout() {
         tabBarActiveTintColor: theme.colors.primaryBright,
         tabBarInactiveTintColor: theme.colors.subtle,
         tabBarStyle: {
-          height: 67,
+          height: 58 + bottom,
           paddingTop: 8,
-          paddingBottom: 9,
+          paddingBottom: bottom,
           backgroundColor: "#0A1120",
           borderTopColor: theme.colors.border
         },

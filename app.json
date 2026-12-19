@@ -28,6 +28,7 @@
       "permissions": [
         "RECORD_AUDIO",
         "READ_CONTACTS",
+        "android.permission.CALL_PHONE",
         "VIBRATE",
         "com.android.alarm.permission.SET_ALARM"
       ],

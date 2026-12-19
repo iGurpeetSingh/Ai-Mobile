@@ -49,7 +49,7 @@ export default function ToolsScreen() {
                 tool.id === "wifi" ? "Wi-Fi settings खोलो" :
                 tool.id === "bluetooth" ? "Bluetooth settings खोलो" :
                 tool.id === "apps" ? "YouTube खोलो" :
-                tool.id === "call" ? "राहुल को कॉल करो" :
+                tool.id === "call" ? "Call " :
                 tool.id === "sms" ? "राहुल को SMS भेजो कि मैं पहुँच रहा हूँ" :
                 "राहुल को WhatsApp पर मैसेज भेजो कि मैं पहुँच रहा हूँ"
               )}

@@ -49,12 +49,6 @@ const parseTime = (text) => {
   return { hour, minute };
 };
 
-const extractContactEnglish = (text, verbs) => {
-  const pattern = new RegExp("^(?:please\\s+)?(?:" + verbs + ")\\s+(?:to\\s+)?(.+?)(?:\\s+please)?$");
-  const match = text.match(pattern);
-  return match ? match[1].trim() : null;
-};
-
 export function parseCommand(input) {
   const text = clean(input);
   if (!text) return { type: "UNKNOWN", raw: input || "" };
@@ -95,11 +89,19 @@ export function parseCommand(input) {
     return { type: "SEND_SMS", payload: { contactName: match[1].trim(), body: match[2].trim() }, raw: input };
   }
 
-  const callHindi = text.match(/^(.+?)\s+को\s+(?:कॉल|फोन)\s*(?:करो|लगाओ|मिलाओ)?$/i);
-  const callEnglish = extractContactEnglish(text, "call|phone|dial");
-  if (callHindi || callEnglish) {
-    return { type: "CALL_CONTACT", payload: { contactName: (callHindi ? callHindi[1] : callEnglish).trim() }, raw: input };
+  const request = text.replace(/^(?:(?:hey|हे|ओके|ok) )?(?:mitra|मित्रा|मित्र|गौरी|gauri|gori) /, "")
+    .replace(/^(?:please|प्लीज) /, "").replace(/ (?:please|प्लीज)$/, "");
+  const suffix = request.match(/^(.+?) (?:ko|को) (?:कॉल|फ़?ोन|call|phone)(?: ?(?:करो|कर दो|लगाओ|लगा दो|मिलाओ|मिला दो|karo|kar do|lagao|laga do|milao))?$/);
+  const prefix = request.match(/^(?:call|phone|dial|कॉल|डायल) (?:to )?(.+)$/);
+  if (suffix || prefix) {
+    const contactName = (suffix || prefix)[1];
+    if (/(?:^| )(?:मत|नहीं|mat|nahi|cancel|don't|never|not|रद्द)(?: |$)/.test(request) ||
+        /[*#;?]|\d\s*[,.]\s*\d/.test(input) || /^(?:करो|karo|लगाओ|इसे|इसको|उसको|him|her|this)$/.test(contactName)) {
+      return { type: "NEED_CONTACT", raw: input };
+    }
+    return { type: "CALL_CONTACT", payload: { contactName }, raw: input };
   }
+  if (/^(?:call|dial|कॉल|फोन|कॉल करो|call karo)$/.test(request)) return { type: "NEED_CONTACT", raw: input };
 
   const appMap = [
     { patterns: ["youtube", "यूट्यूब"], packageName: "com.google.android.youtube", appName: "YouTube" },

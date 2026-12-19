@@ -1,4 +1,6 @@
-import { Linking, Platform } from "react-native";
+import { callTargets, phoneNumber } from "./callTargets";
+import { reviewCall } from "./callFlow";
+import { Linking, Platform, PermissionsAndroid, AppState } from "react-native";
 import * as Contacts from "expo-contacts/legacy";
 import * as IntentLauncher from "expo-intent-launcher";
 
@@ -77,13 +79,43 @@ export async function setAlarm({ hour, minute, label = "Mitra AI alarm" }) {
   };
 }
 
-export async function openDialer(contactName) {
-  const phone = await findPhoneForContact(contactName);
-  const url = "tel:" + phone;
-  const supported = await Linking.canOpenURL(url);
-  if (!supported) throw new Error("इस फोन पर Dialer उपलब्ध नहीं है।");
-  await Linking.openURL(url);
-  return { message: contactName + " का नंबर Dialer में खोल दिया है। Call बटन तुम दबाओगे।" };
+let placingCall = false;
+
+async function callContact(query) {
+  requireAndroid();
+  if (placingCall) throw new Error("एक कॉल पहले से चल रही है।");
+  placingCall = true;
+  try {
+    let contacts = [];
+    if (!phoneNumber(query)) {
+      if (!/\p{L}/u.test(query)) throw new Error("सही नाम या 7 से 15 अंकों का नंबर बोलें।");
+      const permission = await Contacts.requestPermissionsAsync();
+      if (!permission.granted) throw new Error("नाम खोजने के लिए Contacts की अनुमति दें या पूरा नंबर बोलें।");
+      const result = await Contacts.getContactsAsync({ fields: [Contacts.Fields.PhoneNumbers] });
+      contacts = result.data;
+    }
+    const targets = callTargets(query, contacts);
+    if (!targets.length) throw new Error("नंबर नहीं मिला। पूरा नाम या नंबर बोलें।");
+    const permission = PermissionsAndroid.PERMISSIONS.CALL_PHONE;
+    const direct = await PermissionsAndroid.check(permission) ||
+      (await PermissionsAndroid.request(permission)) === PermissionsAndroid.RESULTS.GRANTED;
+    if (AppState.currentState !== "active") throw new Error("कॉल रोक दी गई।");
+    const selected = await reviewCall(targets, direct);
+    if (!selected || AppState.currentState !== "active") throw new Error("कॉल रद्द कर दी गई।");
+    const data = "tel:" + selected.phone;
+    if (direct) {
+      try {
+        await IntentLauncher.startActivityAsync("android.intent.action.CALL", { data });
+        return { message: "कॉल की रिक्वेस्ट फ़ोन को भेज दी गई।" };
+      } catch {
+        // Never retry a direct call. Allow manual dialing if Android refuses it.
+      }
+    }
+    await Linking.openURL(data);
+    return { message: "डायलर में नंबर खोल दिया है। कॉल बटन दबाएँ।" };
+  } finally {
+    placingCall = false;
+  }
 }
 
 export async function openSmsComposer(contactName, body) {
@@ -128,7 +160,9 @@ export async function executeDeviceAction(intent) {
     case "SET_ALARM":
       return setAlarm(payload);
     case "CALL_CONTACT":
-      return openDialer(payload.contactName);
+      return callContact(payload.contactName);
+    case "NEED_CONTACT":
+      throw new Error("किसे कॉल करना है? नाम या पूरा नंबर बोलें।");
     case "SEND_SMS":
       return openSmsComposer(payload.contactName, payload.body);
     case "SEND_WHATSAPP":

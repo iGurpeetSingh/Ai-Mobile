@@ -1,3 +1,4 @@
+import { CallSheet } from "../src/components/CallSheet";
 import { useEffect } from "react";
 import { Stack } from "expo-router";
 import { StatusBar } from "react-native";
@@ -13,6 +14,7 @@ export default function RootLayout() {
     <>
       <StatusBar barStyle="light-content" backgroundColor={theme.colors.background} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.colors.background }, animation: "fade" }} />
+      <CallSheet />
     </>
   );
 }

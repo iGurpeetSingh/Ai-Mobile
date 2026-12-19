@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { VoiceField } from "../../src/components/VoiceField";
+import { useRef, useState } from "react";
 import { Alert, Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
@@ -11,8 +12,9 @@ import { useAssistant } from "../../src/hooks/useAssistant";
 import { theme } from "../../src/constants/theme";
 
 export default function HomeScreen() {
+  const field = useRef(null);
   const [draft, setDraft] = useState("");
-  const { isListening, isWorking, transcript, reply, lastIntent, startListening, stopListening, runTextCommand } = useAssistant();
+  const { isListening, isWorking, transcript, reply, voiceLanguage, startListening, stopListening, runTextCommand } = useAssistant();
 
   const handleMic = () => {
     if (isListening) stopListening();
@@ -21,7 +23,7 @@ export default function HomeScreen() {
 
   const submitDraft = async () => {
     const value = draft.trim();
-    if (!value) return;
+    if (!value || isListening || isWorking) return;
     Keyboard.dismiss();
     setDraft("");
     await runTextCommand(value);
@@ -34,6 +36,7 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
+      <LinearGradient colors={["#172B4B", "#161A3A", "#080D1B", "#070B16"]} style={StyleSheet.absoluteFill} />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <View style={styles.header}>
           <View style={styles.brandRow}>
@@ -47,43 +50,49 @@ export default function HomeScreen() {
           </View>
           <View style={styles.localBadge}>
             <View style={styles.dot} />
-            <Text style={styles.localText}>AI + LOCAL</Text>
+            <Text style={styles.localText}>{voiceLanguage === "hi-IN" ? "हिन्दी" : "ENGLISH"}</Text>
           </View>
         </View>
 
         <View style={styles.greeting}>
-          <Text style={styles.eyebrow}>HELLO THERE</Text>
-          <Text style={styles.heading}>What can I do{"\n"}<Text style={styles.headingAccent}>for you today?</Text></Text>
-          <Text style={styles.description}>Tap the orb and speak naturally. Phone actions run locally; questions can use Mitra's private AI backend.</Text>
+          <Text style={styles.heading}>{isListening ? "Listening…" : isWorking ? "One moment…" : "How can I help?"}</Text>
+          <Text style={styles.micHint}>{voiceLanguage === "hi-IN" ? "माइक दबाकर बोलें" : "Tap the mic to speak"}</Text>
         </View>
-
-        <AssistantOrb listening={isListening} working={isWorking} onPress={handleMic} />
-        <Text style={styles.micLabel}>{isWorking ? "WORKING ON IT..." : isListening ? "I'M LISTENING..." : "TAP TO TALK"}</Text>
-        <Text style={styles.micHint}>Hindi and English voice commands</Text>
-
-        <View style={styles.transcriptCard}>
-          <View style={styles.transcriptTop}>
-            <Text style={styles.cardLabel}>YOU SAID</Text>
-            <Icon name="waveform" size={18} color={theme.colors.cyan} />
-          </View>
-          <Text style={styles.transcriptText}>{transcript || "Your voice command will appear here..."}</Text>
-          <View style={styles.divider} />
-          <Text style={styles.cardLabel}>MITRA'S RESPONSE</Text>
-          <Text style={styles.replyText}>{reply}</Text>
-          <Text style={styles.intentText}>MODE: {lastIntent.replace(/_/g, " ")}</Text>
+        <View style={{ marginHorizontal: -20 }}>
+          <VoiceField listening={isListening} />
+          <AssistantOrb listening={isListening} working={isWorking} onPress={handleMic} />
         </View>
+        <Text style={styles.micLabel}>{isWorking ? "PROCESSING" : isListening ? "TAP TO FINISH" : "TAP TO TALK"}</Text>
+
+        <Pressable accessibilityRole="button" disabled={isListening || isWorking}
+          onPress={() => { setDraft("Call "); field.current?.focus(); }}>
+          <LinearGradient colors={["#123A46", "#172843"]} start={{x: 0, y: 0}} end={{x: 1, y: 1}} style={styles.call}>
+            <View style={styles.phone}><Icon name="phone" color="#7EF7DC" size={22} /></View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.cardLabel}>VOICE CALL</Text>
+              <Text style={styles.example}>{voiceLanguage === "hi-IN" ? "“सुमित को कॉल करो”" : "“Call Sumit”"}</Text>
+            </View>
+            <Icon name="chevron-right" color="#91D8D5" />
+          </LinearGradient>
+        </Pressable>
+
+        {(!!transcript || !!reply) && <View style={styles.transcriptCard}>
+          {!!transcript && <Text style={styles.transcriptText}>{transcript}</Text>}
+          {!isListening && !isWorking && <Text accessibilityLiveRegion="polite" style={styles.replyText}>{reply}</Text>}
+        </View>}
 
         <View style={styles.inputRow}>
           <TextInput
+            ref={field}
             value={draft}
             onChangeText={setDraft}
-            placeholder="Or type a command..."
+            placeholder="Type a command…"
             placeholderTextColor={theme.colors.subtle}
             style={styles.input}
             returnKeyType="send"
             onSubmitEditing={submitDraft}
           />
-          <Pressable onPress={submitDraft} style={styles.sendButton}>
+          <Pressable accessibilityLabel="Send command" disabled={isListening || isWorking} onPress={submitDraft} style={styles.sendButton}>
             <Icon name="send" color="#FFFFFF" size={20} />
           </Pressable>
         </View>
@@ -101,7 +110,7 @@ export default function HomeScreen() {
           <Icon name="shield-check-outline" size={22} color={theme.colors.cyan} />
           <View style={styles.tipCopy}>
             <Text style={styles.tipTitle}>Your privacy comes first</Text>
-            <Text style={styles.tipText}>API credentials stay on the private backend. Calls and messages open the relevant phone app so you can confirm before sending. AI answers require an internet connection.</Text>
+            <Text style={styles.tipText}>Contacts are matched on your phone. A single exact match calls after 3 seconds with Phone permission. You can cancel before dialing.</Text>
           </View>
         </LinearGradient>
       </ScrollView>
@@ -121,25 +130,22 @@ const styles = StyleSheet.create({
   localBadge: { flexDirection: "row", alignItems: "center", gap: 6, borderWidth: 1, borderColor: "rgba(69,214,164,0.25)", backgroundColor: "rgba(69,214,164,0.08)", paddingHorizontal: 10, paddingVertical: 7, borderRadius: 30 },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: theme.colors.green },
   localText: { color: theme.colors.green, fontSize: 9, fontWeight: "800", letterSpacing: 0.9 },
-  greeting: { marginTop: 30 },
-  eyebrow: { color: theme.colors.cyan, fontWeight: "800", fontSize: 10, letterSpacing: 2 },
-  heading: { color: theme.colors.text, fontSize: 32, lineHeight: 38, fontWeight: "900", marginTop: 9, letterSpacing: -0.8 },
-  headingAccent: { color: theme.colors.primaryBright },
-  description: { color: theme.colors.muted, fontSize: 13, lineHeight: 20, marginTop: 10, maxWidth: 320 },
+  greeting: { marginTop: 24, alignItems: "center" },
+  heading: { color: theme.colors.text, fontSize: 30, fontWeight: "700", letterSpacing: -0.9 },
+  call: { marginTop: 22, padding: 15, flexDirection: "row", gap: 14, alignItems: "center", borderRadius: 22, borderWidth: 1, borderColor: "#74EDDC40" },
+  phone: { padding: 12, backgroundColor: "#4FFFD51A", borderRadius: 16 },
+  example: { fontSize: 17, fontWeight: "600", marginTop: 4, color: "#FFFFFF" },
   micLabel: { textAlign: "center", color: theme.colors.text, fontSize: 11, fontWeight: "900", letterSpacing: 2, marginTop: -5 },
-  micHint: { textAlign: "center", color: theme.colors.subtle, fontSize: 11, marginTop: 5 },
+  micHint: { textAlign: "center", color: theme.colors.muted, fontSize: 15, marginTop: 6 },
   transcriptCard: { marginTop: 23, padding: 16, backgroundColor: theme.colors.surface, borderRadius: 20, borderWidth: 1, borderColor: theme.colors.border },
-  transcriptTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  cardLabel: { fontSize: 9, color: theme.colors.subtle, fontWeight: "900", letterSpacing: 1.4 },
+  cardLabel: { fontSize: 10, color: theme.colors.cyan, fontWeight: "900", letterSpacing: 1.4 },
   transcriptText: { color: theme.colors.muted, fontSize: 13, lineHeight: 19, marginTop: 8, minHeight: 22 },
-  divider: { height: 1, backgroundColor: theme.colors.border, marginVertical: 13 },
   replyText: { color: theme.colors.text, fontSize: 13, lineHeight: 20, marginTop: 8 },
-  intentText: { color: theme.colors.primaryBright, fontSize: 9, fontWeight: "800", letterSpacing: 1, marginTop: 12 },
   inputRow: { flexDirection: "row", gap: 9, marginTop: 13, marginBottom: 22 },
   input: { flex: 1, height: 49, backgroundColor: theme.colors.surface, borderRadius: 15, borderWidth: 1, borderColor: theme.colors.border, paddingHorizontal: 15, color: theme.colors.text, fontSize: 13 },
   sendButton: { width: 49, height: 49, borderRadius: 15, backgroundColor: theme.colors.primary, alignItems: "center", justifyContent: "center" },
   actionsGrid: { flexDirection: "row", flexWrap: "wrap", gap: 9 },
-  actionWrap: { width: "47%" },
+  actionWrap: { flexBasis: "46%", flexGrow: 1 },
   tipCard: { flexDirection: "row", gap: 12, marginTop: 22, borderRadius: 18, padding: 15, borderWidth: 1, borderColor: "rgba(109,140,255,0.18)" },
   tipCopy: { flex: 1 },
   tipTitle: { color: theme.colors.text, fontSize: 12, fontWeight: "800" },

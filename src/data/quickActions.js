@@ -35,7 +35,7 @@ export const quickActions = [
 
 export const toolCatalog = [
   { id: "alarm", title: "Alarm", detail: "Create an alarm in Android Clock", icon: "alarm", color: "#8EA5FF", status: "Ready" },
-  { id: "call", title: "Phone call", detail: "Find a contact and open the dialer", icon: "phone", color: "#45D6A4", status: "Ready" },
+  { id: "call", title: "Phone call", detail: "Call by name or number", icon: "phone", color: "#45D6A4", status: "Ready" },
   { id: "sms", title: "SMS message", detail: "Prepare a message in the SMS app", icon: "message-text", color: "#FFBF69", status: "Ready" },
   { id: "whatsapp", title: "WhatsApp", detail: "Open a contact chat or prepared link", icon: "whatsapp", color: "#45D6A4", status: "Ready" },
   { id: "wifi", title: "Wi-Fi settings", detail: "Open Android Wi-Fi controls", icon: "wifi", color: "#41D9D0", status: "Settings" },

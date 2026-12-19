@@ -42,11 +42,12 @@ export function AssistantOrb({ listening, working, onPress }) {
         accessibilityRole="button"
         accessibilityLabel={listening ? "Stop listening" : "Start voice command"}
         accessibilityState={{ busy: working }}
+        disabled={working}
         onPress={onPress}
         style={styles.button}
       >
         <LinearGradient
-          colors={listening ? ["#70E6DB", "#4B7BFF", "#6746D8"] : ["#6C8DFF", "#5865D9", "#7B55D6"]}
+          colors={listening ? ["#70E6DB", "#4B7BFF", "#6746D8"] : ["#77E9EE", "#416BF1", "#894CD6"]}
           start={{ x: 0.1, y: 0 }}
           end={{ x: 0.9, y: 1 }}
           style={styles.gradient}

@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState, useSyncExternalStore } from "react";
-import { Platform } from "react-native";
+import { useFocusEffect } from "expo-router";
+import { Platform, AppState } from "react-native";
 import * as Speech from "expo-speech";
 import * as Haptics from "expo-haptics";
 import {
@@ -14,14 +15,28 @@ export function useAssistant() {
   const [isListening, setIsListening] = useState(false);
   const [isWorking, setIsWorking] = useState(false);
   const [transcript, setTranscript] = useState("");
-  const [reply, setReply] = useState("नमस्ते! मैं Mitra हूँ। बोलकर कोई command दो।");
+  const [reply, setReply] = useState("");
   const [lastIntent, setLastIntent] = useState("READY");
   const voiceLanguage = useSyncExternalStore(
     subscribeVoiceLanguage,
     getVoiceLanguage,
     getVoiceLanguage
   );
-  const finalHandled = useRef("");
+  const listening = useRef(false);
+  const busy = useRef(false);
+
+  useFocusEffect(useCallback(() => {
+    const cancel = () => {
+      if (!listening.current) return;
+      listening.current = false;
+      ExpoSpeechRecognitionModule.abort();
+      setIsListening(false);
+    };
+    const sub = AppState.addEventListener("change", state => {
+      if (state === "background") cancel();
+    });
+    return () => { sub.remove(); cancel(); };
+  }, []));
 
   const speak = useCallback((text) => {
     Speech.stop();
@@ -34,7 +49,8 @@ export function useAssistant() {
 
   const runTextCommand = useCallback(async (text) => {
     const cleanText = String(text || "").trim();
-    if (!cleanText || isWorking) return null;
+    if (!cleanText || busy.current || listening.current) return null;
+    busy.current = true;
 
     setIsWorking(true);
     setTranscript(cleanText);
@@ -53,27 +69,34 @@ export function useAssistant() {
       await Haptics.notificationAsync(
         result.ok ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Warning
       );
-      speak(result.message);
+      if (result.intent !== "CALL_CONTACT") speak(result.message);
       return result;
     } finally {
+      busy.current = false;
       setIsWorking(false);
     }
-  }, [isWorking, speak]);
+  }, [speak]);
 
-  useSpeechRecognitionEvent("start", () => setIsListening(true));
-  useSpeechRecognitionEvent("end", () => setIsListening(false));
-  useSpeechRecognitionEvent("error", (event) => {
+  // Only the tab that armed the microphone may consume one final result.
+  useSpeechRecognitionEvent("end", () => {
+    listening.current = false;
     setIsListening(false);
-    const message = event?.message || "Voice recognition में समस्या आई।";
-    setReply(message);
   });
-  useSpeechRecognitionEvent("result", (event) => {
-    const first = event?.results?.[0];
-    const spokenText = first?.transcript || "";
-    if (spokenText) setTranscript(spokenText);
-    if (event?.isFinal === true && spokenText && finalHandled.current !== spokenText) {
-      finalHandled.current = spokenText;
-      runTextCommand(spokenText);
+  useSpeechRecognitionEvent("error", event => {
+    if (!listening.current) return;
+    listening.current = false;
+    setIsListening(false);
+    setReply(event?.message || "Voice recognition में समस्या आई।");
+  });
+  useSpeechRecognitionEvent("result", event => {
+    if (!listening.current || AppState.currentState !== "active") return;
+    const text = event?.results?.[0]?.transcript?.trim();
+    if (!text) return;
+    setTranscript(text);
+    if (event.isFinal) {
+      listening.current = false;
+      setIsListening(false);
+      runTextCommand(text);
     }
   });
 
@@ -83,14 +106,21 @@ export function useAssistant() {
         setReply("इस first build में voice commands Android पर उपलब्ध हैं।");
         return;
       }
-      finalHandled.current = "";
+      if (busy.current || listening.current) return;
+      listening.current = true;
+      await Speech.stop();
       setTranscript("");
+      setReply("");
       const permission = await ExpoSpeechRecognitionModule.requestPermissionsAsync();
+      if (!listening.current) return;
       if (!permission.granted) {
+        listening.current = false;
         setReply("Microphone permission नहीं मिली। Android Settings में अनुमति दो।");
         return;
       }
       await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      if (!listening.current) return;
+      setIsListening(true);
       ExpoSpeechRecognitionModule.start({
         lang: voiceLanguage,
         interimResults: true,
@@ -99,6 +129,7 @@ export function useAssistant() {
         requiresOnDeviceRecognition: false
       });
     } catch (error) {
+      listening.current = false;
       setIsListening(false);
       setReply(error?.message || "Microphone शुरू नहीं हो पाया।");
     }
@@ -106,7 +137,6 @@ export function useAssistant() {
 
   const stopListening = useCallback(() => {
     ExpoSpeechRecognitionModule.stop();
-    setIsListening(false);
   }, []);
 
   return {

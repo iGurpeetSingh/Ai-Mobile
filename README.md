@@ -55,7 +55,13 @@ For a temporary Cloudflare Quick Tunnel, keep the Windows tunnel process and Hom
 - The assistant endpoint accepts at most 1,200 characters, limits output tokens, and applies a per-instance request throttle. Before public distribution, add durable per-user authentication and centralized rate limiting.
 - Home Assistant is currently health-checked only. Remote entity listing/control is deliberately not enabled until a secure device-pairing and authorization flow is implemented. The Home Assistant token has broad account permissions and must remain private.
 - This is a **tap-to-talk** build. A background “Hey Mitra” wake-word service needs a separate on-device wake-word engine and Android foreground-service/native integration.
-- Calls and messages are not silently sent. The relevant phone app opens so the user can review and confirm.
+- SMS and WhatsApp stay in draft mode. Android calls use the Phone permission.
+
+### Voice calls on Android
+
+Install the new native build, open Home and tap the microphone. Try “सुमित को कॉल करो”, “Sumit ko call karo” or “Call Sumit”. You can also tap Voice Call and enter a name or a 7–15 digit number. Use the voice language in Settings that matches your saved contact names.
+
+Contacts are searched on the device. A single exact match or valid number starts a three-second countdown with Cancel. Multiple matches, multiple phone numbers and approximate Hindi/Latin matches require tapping the intended number. Denying Phone permission leaves a manual dialer option. Leaving the app during countdown cancels it. This is foreground tap-to-talk, not background wake-word detection. Android may require SIM selection. The Android speech service may use a network connection. Activity stores command text locally. No calling credentials or telephony server are required.
 - Android restricts third-party apps from silently enabling/disabling Wi-Fi on modern versions. Mitra opens system settings instead.
 - Android's `ACTION_SET_ALARM` intent accepts a time-of-day and can request the Clock app to create an alarm. Confirm the resulting alarm in the Clock app.
 - OpenRouter free models have provider-side rate limits and availability can vary. If remote AI is unavailable, local phone commands continue to work.
