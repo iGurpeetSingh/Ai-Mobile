@@ -69,7 +69,7 @@ export function useAssistant() {
       await Haptics.notificationAsync(
         result.ok ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Warning
       );
-      if (result.intent !== "CALL_CONTACT") speak(result.message);
+      if (result.intent !== "CALL_CONTACT" || !result.ok) speak(result.message);
       return result;
     } finally {
       busy.current = false;

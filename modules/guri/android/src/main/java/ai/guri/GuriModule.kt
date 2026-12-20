@@ -8,6 +8,15 @@ class GuriModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("Guri")
     Function("status") { GuriService.state }
+    Function("diagnostics") {
+      mapOf("state" to GuriService.state, "detail" to GuriService.detail,
+        "heard" to GuriService.lastHeard, "level" to GuriService.level)
+    }
+    Function("ttsSettings") {
+      val activity = requireNotNull(appContext.currentActivity)
+      try { activity.startActivity(Intent("com.android.settings.TTS_SETTINGS")) }
+      catch (e: Exception) { activity.startActivity(Intent(android.provider.Settings.ACTION_SETTINGS)) }
+    }
     Function("enable") { enabled: Boolean ->
       val activity = requireNotNull(appContext.currentActivity)
       val intent = Intent(activity, GuriService::class.java)
