@@ -89,9 +89,10 @@ export function parseCommand(input) {
     return { type: "SEND_SMS", payload: { contactName: match[1].trim(), body: match[2].trim() }, raw: input };
   }
 
-  const request = text.replace(/^(?:(?:hey|हे|ओके|ok) )?(?:mitra|मित्रा|मित्र|गौरी|gauri|gori) /, "")
-    .replace(/^(?:please|प्लीज) /, "").replace(/ (?:please|प्लीज)$/, "");
-  const suffix = request.match(/^(.+?) (?:ko|को) (?:कॉल|फ़?ोन|call|phone)(?: ?(?:करो|कर दो|लगाओ|लगा दो|मिलाओ|मिला दो|karo|kar do|lagao|laga do|milao))?$/);
+  const request = text.replace(/^(?:(?:hey|हे|ओके|ok) )?(?:guri|गुरी|गूरी|mitra|मित्रा|मित्र|गौरी|gauri|gori) /, "")
+    .replace(/^(?:please|प्लीज|आप|aap) /, "").replace(/ (?:please|प्लीज)$/, "");
+  if (/^(इसको|उसको|इसे|उसे) (कॉल|फोन)/.test(request)) return { type: "NEED_CONTACT", raw: input };
+  const suffix = request.match(/^(.+?) (?:ko|को) (?:(?:वॉइस|वॉइज़|voice) )?(?:कॉल|फ़?ोन|call|phone)(?: ?(?:करो|कर दो|लगाओ|लगा दो|मिलाओ|मिला दो|karo|kar do|lagao|laga do|milao))?$/);
   const prefix = request.match(/^(?:call|phone|dial|कॉल|डायल) (?:to )?(.+)$/);
   if (suffix || prefix) {
     const contactName = (suffix || prefix)[1];

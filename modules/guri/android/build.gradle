@@ -1,0 +1,28 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+group = 'ai.guri'
+version = '1.0.0'
+android {
+  namespace 'ai.guri'
+}
+dependencies {
+  implementation 'com.alphacephei:vosk-android:0.3.47@aar'
+  implementation 'net.java.dev.jna:jna:5.13.0@aar'
+}
+def model = 'vosk-model-small-hi-0.22'
+def prepare = tasks.register('prepareGuriHindi') {
+  def dest = file("$projectDir/src/main/assets/hindi.zip")
+  outputs.file(dest)
+  doLast {
+    dest.parentFile.mkdirs()
+    def tmp = new File(dest.parentFile.parentFile, 'hindi.part')
+    new URL("https://alphacephei.com/vosk/models/${model}.zip").withInputStream { input -> tmp.withOutputStream { it << input } }
+    new java.util.zip.ZipFile(tmp).withCloseable { zip ->
+      if (!zip.getEntry(model + '/am/final.mdl')) throw new GradleException("Invalid Hindi model")
+    }
+    java.nio.file.Files.move(tmp.toPath(), dest.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+  }
+}
+tasks.named('preBuild').configure { dependsOn prepare }

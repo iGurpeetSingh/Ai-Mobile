@@ -1,3 +1,4 @@
+import { agent, Guri } from "../../src/components/Guri";
 import { VoiceField } from "../../src/components/VoiceField";
 import { useRef, useState } from "react";
 import { Alert, Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
@@ -17,6 +18,7 @@ export default function HomeScreen() {
   const { isListening, isWorking, transcript, reply, voiceLanguage, startListening, stopListening, runTextCommand } = useAssistant();
 
   const handleMic = () => {
+    if (agent?.status()) return Alert.alert("Guri","पहले बैकग्राउंड कॉलिंग बंद करें।");
     if (isListening) stopListening();
     else startListening();
   };
@@ -54,6 +56,7 @@ export default function HomeScreen() {
           </View>
         </View>
 
+        <Guri busy={isListening || isWorking} />
         <View style={styles.greeting}>
           <Text style={styles.heading}>{isListening ? "Listening…" : isWorking ? "One moment…" : "How can I help?"}</Text>
           <Text style={styles.micHint}>{voiceLanguage === "hi-IN" ? "माइक दबाकर बोलें" : "Tap the mic to speak"}</Text>

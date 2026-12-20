@@ -14,3 +14,5 @@ ios/
 *.mobileprovision
 .DS_Store
 npm-debug.log*
+!modules/guri/android/
+modules/guri/android/src/main/assets/hindi.zip

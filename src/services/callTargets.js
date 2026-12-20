@@ -27,12 +27,13 @@ export function callTargets(query, contacts = []) {
   const key = nameKey(query);
   if (!key || !/\p{L}/u.test(key) || /[*#;,]/.test(query)) return [];
   const matches = new Map();
-  const spoken = roman(key);
+  const alias = value => roman(value.replace(/ (भाई|bhai|जी|ji)$/, ""));
+  const spoken = alias(key);
   for (const contact of contacts) {
     const name = contact.name || [contact.firstName, contact.middleName, contact.lastName].filter(Boolean).join(" ");
     const saved = nameKey(name);
     const exact = saved === key;
-    const candidate = roman(saved);
+    const candidate = alias(saved);
     if (!exact && candidate !== spoken && !candidate.startsWith(spoken + " ")) continue;
     for (const entry of contact.phoneNumbers || []) {
       const phone = phoneNumber(entry.number);

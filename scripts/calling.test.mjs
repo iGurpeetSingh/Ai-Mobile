@@ -53,3 +53,14 @@ test("auto call requires one exact target and permission, cancellation wins over
   assert.equal(await result, targets[1]);
   assert.equal(getPendingCall(), null);
 });
+
+test("Guri wake phrase, optional honorific and safe confirmation", () => {
+  for (const phrase of ["गुरी आप सुमित भाई को कॉल करो","Guri, Sumit bhai ko voice call karo","गुरी सुमित को वॉइस कॉल करो"]) {
+    const query = parseCommand(phrase).payload.contactName;
+    const hits = callTargets(query,[saved[0]]);
+    assert.equal(hits.length,1);
+    assert.equal(hits[0].exact,false);
+  }
+  assert.equal(parseCommand("गुरी आप इसको कॉल करो").type,"NEED_CONTACT");
+  assert.notEqual(parseCommand("गुरी सुमित को कॉल मत करो").type,"CALL_CONTACT");
+});
