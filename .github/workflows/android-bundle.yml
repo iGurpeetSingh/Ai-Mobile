@@ -49,6 +49,11 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      - name: Test Guri native command parser
+        run: |
+          kotlinc modules/guri/android/src/main/java/ai/guri/GuriCommand.kt modules/guri/android/src/test/java/ai/guri/GuriCommandTest.kt -include-runtime -d "$RUNNER_TEMP/guri-tests.jar"
+          java -jar "$RUNNER_TEMP/guri-tests.jar"
+
       # GitHub-hosted Ubuntu images already include the Android SDK.
       # Avoid android-actions/setup-android's obsolete "tools" package request.
       - name: Install Android SDK packages
@@ -62,7 +67,7 @@ jobs:
         run: npx expo prebuild --platform android --non-interactive
 
       - name: Build release APK
-        run: cd android && chmod +x gradlew && ./gradlew :guri:testReleaseUnitTest assembleRelease -PreactNativeArchitectures=arm64-v8a
+        run: cd android && chmod +x gradlew && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
